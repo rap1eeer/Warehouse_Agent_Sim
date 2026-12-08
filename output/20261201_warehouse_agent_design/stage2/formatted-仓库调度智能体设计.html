@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="docx-page-size" content="A4">
+  <title>多要素仓库调度智能体的设计与实现</title>
+  <style>
+  @page {
+    @bottom-center { content: counter(page); }
+  }
+  @page cover {
+    @bottom-center { content: none; }
+  }
+  section[role="cover"] { page: cover; }
+
+  :root {
+    --fs-h1: 16pt;
+    --fs-h2: 14pt;
+    --fs-h3: 12pt;
+    --fs-body: 12pt;
+    --fs-small: 10.5pt;
+    --fs-cover-title: 26pt;
+    --fs-cover-sub: 13pt;
+    --ff-heading: "黑体", SimHei, sans-serif;
+    --ff-body: "宋体", SimSun, serif;
+    --lh-body: 1.65;
+    --lh-heading: 1.35;
+    --fw-bold: 700;
+    --fw-normal: 400;
+    --color-primary: #1F3A5F;
+    --color-text: #1A1A1A;
+    --color-muted: #5A6472;
+    --color-border: #C9CFD6;
+    --color-bg: #FFFFFF;
+    --color-callout-bg: #EEF3F8;
+    --spacing-paragraph: 0.7em;
+    --spacing-section: 1.8em;
+    --spacing-block: 1.0em;
+    --spacing-indent: 2em;
+    --margin-page: 2.5cm;
+    --page-content-width: 16.0cm;
+    --table-head-bg: #F2F5F8;
+    --cover-rule: #D8DEE5;
+  }
+
+  body {
+    font-family: var(--ff-body);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--color-text);
+    background: var(--color-bg);
+    max-width: var(--page-content-width);
+    margin-left: auto;
+    margin-right: auto;
+    padding: var(--margin-page);
+    text-align: justify;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--ff-heading);
+    font-weight: var(--fw-bold);
+    color: var(--color-primary);
+    line-height: var(--lh-heading);
+    text-align: left;
+    text-indent: 0;
+  }
+  h1 { font-size: var(--fs-h1); margin-top: var(--spacing-section); margin-bottom: var(--spacing-paragraph); }
+  h2 { font-size: var(--fs-h2); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); }
+  h3 { font-size: var(--fs-h3); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); }
+
+  p {
+    font-family: var(--ff-body);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--color-text);
+    text-align: justify;
+    text-indent: var(--spacing-indent);
+    margin-bottom: var(--spacing-paragraph);
+  }
+
+  ul, ol { margin-bottom: var(--spacing-block); padding-left: var(--spacing-indent); }
+  li { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--color-text); margin-bottom: 0.3em; text-align: justify; }
+  strong { font-weight: var(--fw-bold); }
+
+  /* 封面 */
+  .cover-wrap { text-align: center; padding-top: 3.6em; }
+  .cover-kicker { text-align: center; text-indent: 0; font-size: var(--fs-cover-sub); color: var(--color-muted); letter-spacing: 0.28em; margin-bottom: 1.4em; }
+  .cover-title { text-align: center; text-indent: 0; font-family: var(--ff-heading); font-size: var(--fs-cover-title); font-weight: var(--fw-bold); color: var(--color-primary); line-height: var(--lh-heading); margin-bottom: 0.9em; }
+  .cover-subtitle { text-align: center; text-indent: 0; font-size: var(--fs-cover-sub); color: var(--color-muted); line-height: var(--lh-body); margin-bottom: 3.2em; }
+  .cover-info-list { border-collapse: collapse; margin: 0 auto; }
+  .cover-info-list td { border: none; padding: 0.32em 0.9em; font-size: var(--fs-body); color: var(--color-text); vertical-align: top; }
+  .cover-info-list td.ci-key { text-align: right; color: var(--color-muted); white-space: nowrap; }
+  .cover-info-list td.ci-val { text-align: left; }
+
+  /* 目录 */
+  .doc-toc { margin-top: 1.2em; }
+  .toc-title { text-align: center; text-indent: 0; font-family: var(--ff-heading); font-size: var(--fs-h1); font-weight: var(--fw-bold); color: var(--color-primary); margin-bottom: 1.2em; }
+  .toc-list, .toc-list ol, .toc-list ul { list-style: none; list-style-type: none; padding-left: 0; margin: 0; }
+  .toc-list li { text-indent: 0; font-size: var(--fs-body); color: var(--color-text); margin-bottom: 0.34em; }
+  .toc-list ol { padding-left: 1.6em; margin-top: 0.2em; }
+  .toc-list a { color: var(--color-text); text-decoration: none; }
+
+  /* 摘要卡 */
+  .abstract-card { width: 100%; border-collapse: collapse; margin-bottom: var(--spacing-section); }
+  .abstract-card td { border-left: 3px solid var(--color-primary); background: var(--color-callout-bg); padding: 0.9em 1.1em; text-align: left; vertical-align: top; }
+  .abstract-label { text-align: left; text-indent: 0; font-family: var(--ff-heading); font-weight: var(--fw-bold); color: var(--color-primary); margin-bottom: 0.5em; }
+  .abstract-text { text-indent: var(--spacing-indent); margin-bottom: 0.5em; }
+  .abstract-keywords { text-indent: 0; color: var(--color-text); margin-bottom: 0; }
+
+  /* 表格 */
+  .data-table { width: 100%; border-collapse: collapse; margin-bottom: var(--spacing-block); font-size: var(--fs-small); }
+  .data-table caption { font-size: var(--fs-small); color: var(--color-muted); text-align: center; margin-bottom: 0.45em; }
+  .data-table thead tr:first-child { border-top: 1.5px solid var(--color-primary); }
+  .data-table thead tr:last-child { border-bottom: 1px solid var(--color-primary); }
+  .data-table tbody tr { border-bottom: 0.5px solid var(--color-border); }
+  .data-table tbody tr:last-child { border-bottom: 1.5px solid var(--color-primary); }
+  .data-table th { font-family: var(--ff-heading); font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-primary); background: var(--table-head-bg); text-align: left; padding: 0.5em 0.7em; text-indent: 0; }
+  .data-table td { font-size: var(--fs-small); color: var(--color-text); padding: 0.45em 0.7em; text-align: left; vertical-align: top; text-indent: 0; }
+
+  /* 单段强调 */
+  .callout-p { border-left: 3px solid var(--color-primary); background: var(--color-callout-bg); padding: 0.6em 0.9em; text-indent: var(--spacing-indent); }
+
+  /* 参考文献 */
+  .ref-item { text-indent: 0; padding-left: var(--spacing-indent); font-size: var(--fs-small); margin-bottom: 0.45em; }
+  </style>
+</head>
+<body>
+
+<section role="cover">
+  <div class="cover-wrap">
+    <p class="cover-kicker">AI Agent 开发技术 · 课程设计</p>
+    <p class="cover-title">多要素仓库调度智能体的<br>设计与实现</p>
+    <p class="cover-subtitle">实现目标 · 决策流程 · 关键设计 · 失败处理 · 记忆分级</p>
+    <table class="cover-info-list">
+      <tbody>
+        <tr><td class="ci-key">文档类型</td><td class="ci-val">技术设计说明书</td></tr>
+        <tr><td class="ci-key">系统名称</td><td class="ci-val">仓库调度智能体（Warehouse Agent）</td></tr>
+        <tr><td class="ci-key">运行形态</td><td class="ci-val">二维仿真 + 本地服务 + 浏览器可视化</td></tr>
+        <tr><td class="ci-key">要素构成</td><td class="ci-val">货架、货物、穿梭车、机械臂、人形机器人</td></tr>
+        <tr><td class="ci-key">日期</td><td class="ci-val">2026 年 12 月</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section role="cover">
+  <nav class="doc-toc" aria-label="文档目录">
+    <p class="toc-title">目　录</p>
+    <ol class="toc-list">
+      <li><a href="#section-1">1 实现目标</a>
+        <ol>
+          <li><a href="#section-1-1">1.1 任务设定</a></li>
+          <li><a href="#section-1-2">1.2 三维目标</a></li>
+          <li><a href="#section-1-3">1.3 边界与假设</a></li>
+        </ol>
+      </li>
+      <li><a href="#section-2">2 决策流程</a>
+        <ol>
+          <li><a href="#section-2-1">2.1 六阶段闭环</a></li>
+          <li><a href="#section-2-2">2.2 大模型的三处介入</a></li>
+        </ol>
+      </li>
+      <li><a href="#section-3">3 关键设计</a>
+        <ol>
+          <li><a href="#section-3-1">3.1 订单—工位槽位绑定</a></li>
+          <li><a href="#section-3-2">3.2 单一所有权</a></li>
+          <li><a href="#section-3-3">3.3 容量约束驱动任务铺开</a></li>
+          <li><a href="#section-3-4">3.4 全局配对派车与公平保底</a></li>
+          <li><a href="#section-3-5">3.5 库存预留与事件驱动</a></li>
+        </ol>
+      </li>
+      <li><a href="#section-4">4 失败处理</a>
+        <ol>
+          <li><a href="#section-4-1">4.1 失败分类与检测</a></li>
+          <li><a href="#section-4-2">4.2 四档响应</a></li>
+          <li><a href="#section-4-3">4.3 回滚协议</a></li>
+          <li><a href="#section-4-4">4.4 不可完成判定</a></li>
+        </ol>
+      </li>
+      <li><a href="#section-5">5 记忆分级与失效策略</a>
+        <ol>
+          <li><a href="#section-5-1">5.1 五级记忆</a></li>
+          <li><a href="#section-5-2">5.2 五类失效机制</a></li>
+          <li><a href="#section-5-3">5.3 一个失效反例</a></li>
+        </ol>
+      </li>
+      <li><a href="#section-6">6 结论</a></li>
+      <li><a href="#section-7">参考文献</a></li>
+    </ol>
+  </nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+  <table class="abstract abstract-card" aria-label="摘要">
+    <tbody><tr><td>
+      <p class="abstract-label">摘　要</p>
+      <p class="abstract-text">本文面向大型仓库出库作业，设计并实现一个多要素协同的调度智能体。系统在二维平面内仿真货架、货物、穿梭车、机械臂与人形机器人，各要素按自身速度独立运动；智能体接收一句自然语言命令，经感知、解析、规划、派发、执行、收口六个阶段驱动全部设备完成出库。针对运力刚性不足这一核心约束，提出订单—工位槽位绑定、单一所有权、容量约束驱动任务铺开、全局配对派车与公平保底四项设计。实测两单并行共 33 件货物，分别在 154.1 秒与 131.6 秒内完成，人形机器人利用率 99%，设备“有活却不干”的时间占比为 0。</p>
+      <p class="abstract-keywords"><strong>关键词：</strong>多智能体调度；任务分配；失效恢复；分层记忆；仓库自动化</p>
+    </td></tr></tbody>
+  </table>
+
+  <div id="section-1">
+    <h1>1 实现目标</h1>
+
+    <h2 id="section-1-1">1.1 任务设定</h2>
+    <p>系统输入是一句业务命令，如“取 5 件 SKU-A、5 件 SKU-B、4 件 SKU-C 送到出库口”；输出是落在具体设备上的动作序列，以及执行中的异常自愈。智能体的职责是决定<strong>谁在什么时候去哪里取什么</strong>，而非替代设备控制器。</p>
+    <p>场景的三个约束使其成为调度问题而非寻路问题：运力刚性不足，3 台穿梭车对应 8 个以上取货任务；要素速度异构，穿梭车 2.2 m/s、人形机器人 1.15 m/s、机械臂 2.2 秒一件，速度差近一个数量级，任何一处等待都会沿流水线向后传导；货物到达时间不一，货架到工位距离介于 10.2 米至 37.1 米，同单货物必然分批抵达。</p>
+
+    <h2 id="section-1-2">1.2 三维目标</h2>
+    <ul>
+      <li><strong>功能目标</strong>：命令闭环率，即无人工干预完成订单的比例，要求全部完成且结束时段工位缓存为空。</li>
+      <li><strong>效率目标</strong>：完工时间与要素利用率。效率不等于让某台设备跑满，而是让瓶颈设备不因调度失误而空转。</li>
+      <li><strong>可解释目标</strong>：每次派发留下“为什么派它”的依据，含空驶距离、所取货品、目标工位，决定系统能否被调试与信任。</li>
+    </ul>
+
+    <h2 id="section-1-3">1.3 边界与假设</h2>
+    <p>二维平面、连续时间、离散事件推进；通道按栅格建模参与寻路，设备间不做碰撞检测，仅以停靠位占用实现互斥；货架库存视为已知。</p>
+  </div>
+
+  <div id="section-2">
+    <h1>2 决策流程</h1>
+
+    <h2 id="section-2-1">2.1 六阶段闭环</h2>
+    <p>单次决策是带反馈的闭环，而非一次性规划。</p>
+    <table class="data-table">
+      <thead>
+        <tr><th>阶段</th><th>输入</th><th>核心动作</th><th>输出</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>感知</td><td>世界快照</td><td>汇总位置、缓存、在途</td><td>结构化状态</td></tr>
+        <tr><td>解析</td><td>自然语言</td><td>抽取品类与数量</td><td>需求向量</td></tr>
+        <tr><td>规划</td><td>需求、库存、工位</td><td>按就近与容量分解</td><td>任务列表</td></tr>
+        <tr><td>派发</td><td>空闲设备、任务</td><td>代价矩阵配对</td><td>设备—任务绑定</td></tr>
+        <tr><td>执行</td><td>绑定关系</td><td>运动、装载、拣选、出库</td><td>事件流</td></tr>
+        <tr><td>收口</td><td>事件流</td><td>核对需求与实际出库</td><td>订单终态</td></tr>
+      </tbody>
+    </table>
+    <p>关键在于阶段间并非单向管道：执行事件回写工作记忆并触发新一轮派发，收口结果又决定是否回到规划重算任务表。这种回环正是智能体与批处理调度器的分野。</p>
+
+    <h2 id="section-2-2">2.2 大模型的三处介入</h2>
+    <p>引入模型不是替代规则，而是覆盖规则难以处理的三类判断，其余环节保持确定性实现。</p>
+    <p>第一，<strong>语义解析</strong>。规则能覆盖“取 2 件 SKU-A”这类固定句式，但对“帮我把 A 拿五件、B 来三个，一起送出去”缺乏鲁棒性。第二，<strong>异常归因</strong>。某单长时间无进展时，由模型阅读最近事件与快照，判断属缺料、抢货还是设备被困，供上层选择响应档位。第三，<strong>派工建议</strong>。代价矩阵出现多个近似最优解时，由模型依据紧急度、品类相似性等难以量化的因素给出排序。</p>
+    <p>对应原则是：<strong>模型提出假设，规则负责验证，代价函数负责排序</strong>。模型输出一律经结构校验与可行性检查，不通过即退回规则路径，绝不直接驱动设备。</p>
+  </div>
+
+  <div id="section-3">
+    <h1>3 关键设计</h1>
+
+    <h2 id="section-3-1">3.1 订单—工位槽位绑定</h2>
+    <p>两个工位各为一条独立流水线，同一时刻只归属一个订单；订单开工时绑定干净工位，其货物、缓存、机械臂与机器人全部归该线所有。这使“多订单并发”降解为“多条单订单流水线并行”，避免共享缓存导致账目混乱。</p>
+    <p>该设计源于真实故障：早期用单一字段保存当前订单，新订单直接覆盖旧任务，但在途货物仍归上一单，工位料箱长期对不上账，订单永久停在执行中。</p>
+
+    <h2 id="section-3-2">3.2 单一所有权</h2>
+    <p>每件货物在任意时刻只属于一个位置、只有一个所有者：货架、车上在途、工位缓存、订单箱、已出库，五者互斥。任何迁移必须成对完成，扣减与增加同时发生。这一不变式是所有对账、回滚与异常检测的基础。</p>
+
+    <h2 id="section-3-3">3.3 容量约束驱动任务铺开</h2>
+    <p>一台穿梭车只驮一个料箱，料箱容量 3 件；订单箱容量 6 件，装满即出库。两条约束共同作用使大单自然分解：20 件订单至少需 7 个料箱，因而铺开到 8 个货架。这既是贴近真实的建模选择，也使“多货架、不同距离、分批到达”的场景得以成立。</p>
+
+    <h2 id="section-3-4">3.4 全局配对派车与公平保底</h2>
+    <p>派车不采用“为每个任务各找一个最近的车”的局部贪心，而是构造设备与任务的完整代价矩阵后统一取边。原因是局部贪心在运力紧张时先处理的任务各自锁定最近的车，总空驶距离显著上升。</p>
+    <p>仅有全局配对仍不够：两单并行时先开工者会占满全部运力，实测后开工工位空转达 27 秒。为此增加硬约束——<strong>每个在执行订单至少保留一台车</strong>。</p>
+
+    <h2 id="section-3-5">3.5 库存预留与事件驱动</h2>
+    <p>多单并行规划时若各自按当前库存独立计算，同一批货会被两个订单同时认领，到场才发现已被拉走，任务静默跳过，订单从此缺件。解决方式是在规划阶段扣减其他订单已认领但未装车的数量。</p>
+    <p>全系统以事件驱动而非轮询，装车、抵站、拣选、出库、退货均产生事件，由决策层消费后更新工作记忆，使状态推进与可视化共用同一数据源。</p>
+  </div>
+
+  <div id="section-4">
+    <h1>4 失败处理</h1>
+
+    <h2 id="section-4-1">4.1 失败分类与检测</h2>
+    <p>失败处理的前提是<strong>能被检测</strong>。五类失败各有可观测信号。</p>
+    <table class="data-table">
+      <thead>
+        <tr><th>类别</th><th>典型表现</th><th>检测信号</th><th>首选响应</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>语义失败</td><td>命令无法解析或多义</td><td>结果为空、结构非法</td><td>规则兜底并标注</td></tr>
+        <tr><td>规划失败</td><td>库存不足、约束冲突</td><td>分解后仍有缺口</td><td>部分执行并报缺口</td></tr>
+        <tr><td>执行失败</td><td>路径不可达、装载超时</td><td>阶段超时、数量校验失败</td><td>重试后换资源</td></tr>
+        <tr><td>协调失败</td><td>死锁、饿死、抢货</td><td>工位无进展、久未派车</td><td>保底、预留、超时回收</td></tr>
+        <tr><td>模型失败</td><td>超时、幻觉、非法输出</td><td>响应超时、字段越界</td><td>规则接管并降级</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="section-4-2">4.2 四档响应</h2>
+    <p>按代价递增，能低档解决的不上升：<strong>重试</strong>（上限一次，避免放大拥塞）、<strong>降级</strong>（换车、换货架、退回规则解析）、<strong>重规划</strong>（保留已完成部分，仅对缺口重算）、<strong>中止回滚</strong>（判定不可完成即收场，释放资源）。</p>
+
+    <h2 id="section-4-3">4.3 回滚协议</h2>
+    <p>回滚须回到可继续接单的干净状态，含四项动作：在途货物按订单归属校验，不属于当前工位的一律原路退回原货架，绝不进入缓存；工位缓存整批退回最近货架；箱内已拣货物随箱处理；工位归属清空并交还空闲池。四项均按所有权反查释放，避免“退了一半”的中间态。</p>
+
+    <h2 id="section-4-4">4.4 不可完成判定</h2>
+    <p>最危险的不是失败，而是永远等待。系统设置兜底：当某单既无待派任务、又无在途、无缓存与箱内货物，而需求仍有缺口时，直接判失败并记录原因。该判定必须把“机器人已抓箱、正在前往出库口”计入在途，否则会误杀正常订单——实现中曾因此错误中止订单。</p>
+  </div>
+
+  <div id="section-5">
+    <h1>5 记忆分级与失效策略</h1>
+
+    <h2 id="section-5-1">5.1 五级记忆</h2>
+    <p>决策质量取决于“此刻看到什么”，而非“记住多少”。记忆必须分级并各有寿命。</p>
+    <table class="data-table">
+      <thead>
+        <tr><th>层级</th><th>内容</th><th>生命周期</th><th>读取者</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>M0 瞬时观测</td><td>位置、相位、缓存、在途</td><td>单帧</td><td>渲染、决策</td></tr>
+        <tr><td>M1 工作记忆</td><td>需求、任务表、已派车、已出库、预留</td><td>单订单</td><td>决策层</td></tr>
+        <tr><td>M2 情景记忆</td><td>决策日志、订单历史、失败原因</td><td>最近若干单</td><td>归因、复盘</td></tr>
+        <tr><td>M3 语义记忆</td><td>货架库存、通道拓扑、工位能力</td><td>长期</td><td>规划层</td></tr>
+        <tr><td>M4 程序记忆</td><td>策略参数、速度与节拍经验值</td><td>跨任务</td><td>派工、估算</td></tr>
+      </tbody>
+    </table>
+    <p>M0 是感知缓冲，只留最近两帧做差分；M1 是派发的直接依据；M2 回答“上次为何失败”；M3 是世界模型；M4 是策略沉淀。</p>
+
+    <h2 id="section-5-2">5.2 五类失效机制</h2>
+    <p>每级记忆都必须回答“何时不再可信”，各级按需组合使用。</p>
+    <table class="data-table">
+      <thead>
+        <tr><th>机制</th><th>触发条件</th><th>适用层级</th><th>失效后行为</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>帧覆盖</td><td>新快照到达</td><td>M0</td><td>直接替换</td></tr>
+        <tr><td>订单边界</td><td>订单完成或中止</td><td>M1</td><td>整块清空</td></tr>
+        <tr><td>版本失效</td><td>世界版本号推进</td><td>M3</td><td>校验版本，落后即重读</td></tr>
+        <tr><td>事实回写</td><td>货物被移动、拣选、退货</td><td>M1、M3</td><td>主动失效并重算</td></tr>
+        <tr><td>容量淘汰</td><td>条目超窗</td><td>M2、M4</td><td>按最近最少使用淘汰</td></tr>
+      </tbody>
+    </table>
+    <p class="callout-p">&nbsp;&nbsp;其中<strong>版本失效</strong>最易被忽略却最关键：库存与位置在动作发生瞬间已变，读取方手中副本仍是旧的。不加校验就会出现“按三秒前的库存派车、到场空取”。</p>
+    <p><strong>M4 的失效</strong>另有特点：策略参数不会突然失效，只会缓慢漂移，故采用滑动窗口统计加漂移检测，当近期实际周期时间偏离历史均值超过 30% 时判为过期并重估，而非按固定时间刷新。</p>
+
+    <h2 id="section-5-3">5.3 一个失效反例</h2>
+    <p>早期版本未对库存副本做任何失效处理，两单在同一时刻按同一份库存规划，同一批货被重复认领：车到货架无货可装，任务被静默跳过，订单永久缺件且无任何报错。该问题最终由库存预留解决，而非靠增加重试次数——多数调度故障的根因是记忆失效，不是算法不够聪明。</p>
+  </div>
+
+  <div id="section-6">
+    <h1>6 结论</h1>
+    <p>三项结论值得强调：其一，多订单并发的可靠性来自槽位隔离与单一所有权这两个结构性设计，而非更复杂的算法；其二，大模型的价值集中在语义与归因环节，执行层保持确定性才能保证可复现；其三，记忆的分级与失效策略决定系统能否长期稳定，多数“偶发故障”实为过期记忆导致的错误决策。</p>
+    <p>后续工作将引入最优匹配算法作为派车基线以量化贪心配对的差距，并将大模型从解析与归因扩展到派工排序，与规则调度做对照实验。</p>
+  </div>
+
+  <h1 class="references" id="section-7">参考文献</h1>
+  <p class="ref-item">[1] HART P E, NILSSON N J, RAPHAEL B. A formal basis for the heuristic determination of minimum cost paths[J]. IEEE Transactions on Systems Science and Cybernetics, 1968, 4(2): 100-107.</p>
+  <p class="ref-item">[2] RUSSELL S, NORVIG P. Artificial Intelligence: A Modern Approach[M]. 4th ed. London: Pearson, 2020.</p>
+  <p class="ref-item">[3] GERKEY B P, MATARIC M J. A formal analysis and taxonomy of task allocation in multi-robot systems[J]. The International Journal of Robotics Research, 2004, 23(9): 939-954.</p>
+  <p class="ref-item">[4] SMITH R G. The Contract Net Protocol: high-level communication and control in a distributed problem solver[J]. IEEE Transactions on Computers, 1980, C-29(12): 1104-1113.</p>
+  <p class="ref-item">[5] KAELBLING L P, LITTMAN M L, CASSANDRA A R. Planning and acting in partially observable stochastic domains[J]. Artificial Intelligence, 1998, 101(1-2): 99-134.</p>
+
+</section>
+
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仓库调度 Agent · 2D 仿真</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+
+  <main class="stage">
+    <canvas id="scene"></canvas>
+    <div class="hud">
+      <div class="clock" id="clock">T+00:00.0</div>
+      <div class="legend">
+        <span><i class="dot" style="background:#185FA5"></i>穿梭车</span>
+        <span><i class="dot" style="background:#5F5E5A"></i>机械臂</span>
+        <span><i class="dot" style="background:#0F6E56"></i>人形机器人</span>
+        <span><i class="dot" style="background:#CFC9BA"></i>货架</span>
+        <span><i class="dot hollow"></i>出库口</span>
+      </div>
+    </div>
+    <div class="error" id="err"></div>
+  </main>
+
+  <aside class="panel">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1>仓库调度 Agent</h1>
+        <p id="sub">AGV ×3 · 机械臂 ×2 · 人形机器人 ×2</p>
+      </div>
+    </div>
+
+    <section class="card" id="orderCard">
+      <div class="card-head"><span>作业订单</span><span class="tag" id="orderTag">空闲</span></div>
+      <div class="order-body" id="orderBody">
+        <p class="empty">等待命令……</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span>现场要素</span><span class="muted" id="fleetStat"></span></div>
+      <div class="fleet" id="fleet"></div>
+    </section>
+
+    <section class="card" id="agentCard">
+      <div class="card-head"><span>决策内核</span><span class="muted" id="agentModel">—</span></div>
+      <div class="agrid" id="agentStats"></div>
+      <div class="areason" id="agentReason"></div>
+    </section>
+
+    <section class="card grow">
+      <div class="card-head"><span>决策日志</span><span class="tag ghost" id="llmTag">规则解析</span></div>
+      <div class="log" id="log"></div>
+    </section>
+
+    <section class="composer">
+      <div class="input-row">
+        <input id="cmd" autocomplete="off" placeholder="下令，例如：取 2 件 SKU-A 和 1 件 SKU-B 送到出库口">
+        <button id="send">下发</button>
+      </div>
+      <div class="presets" id="presets"></div>
+      <div class="controls">
+        <button id="pause" class="ctl">暂停</button>
+        <div class="speeds">
+          <button class="spd on" data-speed="1">1×</button>
+          <button class="spd" data-speed="2">2×</button>
+          <button class="spd" data-speed="4">4×</button>
+        </div>
+      </div>
+    </section>
+  </aside>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
