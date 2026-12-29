@@ -1,0 +1,42 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: '60px 60px 60px 60px', position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+
+    <Box style={{ width: '100%', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>02 怎么分工</Text>
+        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>三个角色各管一摊，冲突交给规则</Text>
+        <Box style={{ marginTop: 12, width: '100%', height: 1, background: '#D6DCE5' }} />
+    </Box>
+
+    <Box style={{ marginTop: 30, width: 1160, flexDirection: 'row', gap: 40 }}>
+        <Box style={{ width: 360, height: 300, background: '#FFFFFF', border: '1px solid #D6DCE5', borderTop: '4px solid #1E4FA8', borderRadius: 6, paddingLeft: 26, paddingRight: 26, paddingTop: 24, paddingBottom: 22, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 16, color: '#5B6B7F' }}>角色 1 · 在等结果</Text>
+            <Text style={{ marginTop: 6, fontSize: 28, fontWeight: 'bold', color: '#0E3F8C' }}>接单 Agent</Text>
+            <Text style={{ marginTop: 16, fontSize: 21, lineHeight: 1.55, color: '#1A2230' }}>把用户的一句话变成规范订单</Text>
+            <Text style={{ marginTop: 12, fontSize: 18, lineHeight: 1.5, color: '#4A5568' }}>负责：听懂需求、检查货物和件数</Text>
+        </Box>
+        <Box style={{ width: 360, height: 300, background: '#FFFFFF', border: '1px solid #D6DCE5', borderTop: '4px solid #1E4FA8', borderRadius: 6, paddingLeft: 26, paddingRight: 26, paddingTop: 24, paddingBottom: 22, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 16, color: '#5B6B7F' }}>角色 2 · 后台并行</Text>
+            <Text style={{ marginTop: 6, fontSize: 28, fontWeight: 'bold', color: '#0E3F8C' }}>调度 Agent</Text>
+            <Text style={{ marginTop: 16, fontSize: 21, lineHeight: 1.55, color: '#1A2230' }}>车不够时，决定先做谁、后做谁</Text>
+            <Text style={{ marginTop: 12, fontSize: 18, lineHeight: 1.5, color: '#4A5568' }}>负责：看全局，合理安排有限运力</Text>
+        </Box>
+        <Box style={{ width: 360, height: 300, background: '#FFFFFF', border: '1px solid #D6DCE5', borderTop: '4px solid #1E4FA8', borderRadius: 6, paddingLeft: 26, paddingRight: 26, paddingTop: 24, paddingBottom: 22, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 16, color: '#5B6B7F' }}>角色 3 · 后台并行</Text>
+            <Text style={{ marginTop: 6, fontSize: 28, fontWeight: 'bold', color: '#0E3F8C' }}>诊断 Agent</Text>
+            <Text style={{ marginTop: 16, fontSize: 21, lineHeight: 1.55, color: '#1A2230' }}>订单卡住时，找原因、想办法</Text>
+            <Text style={{ marginTop: 12, fontSize: 18, lineHeight: 1.5, color: '#4A5568' }}>负责：尽量保住每一单，能救就救</Text>
+        </Box>
+    </Box>
+
+    <Box style={{ marginTop: 26, width: 1160, background: '#E8EFF8', border: '1px solid #3D7BD9', borderRadius: 6, paddingTop: 16, paddingBottom: 16, paddingLeft: 26, paddingRight: 26, flexDirection: 'row', alignItems: 'center', gap: 24 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0E3F8C' }}>仲裁规则</Text>
+        <Text style={{ fontSize: 20, lineHeight: 1.45, color: '#1A2230', flex: 1 }}>
+            角色意见冲突时按「安全 &gt; 完整交付 &gt; 吞吐」拍板；由固定规则执行，不调模型、不花钱、可测试
+        </Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#5B6B7F' }}>多 Agent 协同方案 · 精简汇报</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>03 / 08</Text>
+    </Box>
+</Slide>

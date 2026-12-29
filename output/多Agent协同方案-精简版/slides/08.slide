@@ -1,0 +1,20 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 10, background: '#1E4FA8' }} />
+
+    <Box style={{ position: 'absolute', top: 210, left: 96, width: 1088, flexDirection: 'column' }}>
+        <Text style={{ fontSize: 18, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 2 }}>感谢观看</Text>
+        <Text style={{ marginTop: 26, fontSize: 58, fontWeight: 'bold', color: '#0E3F8C' }}>三个角色分工，规则负责裁决</Text>
+        <Text style={{ marginTop: 18, fontSize: 24, lineHeight: 1.5, color: '#4A5568' }}>
+            同一个场景、同样的调用次数，多 Agent 小组把还能救的订单救回来了
+        </Text>
+        <Box style={{ marginTop: 34, width: 1088, height: 1, background: '#D6DCE5' }} />
+        <Box style={{ marginTop: 26, flexDirection: 'column', gap: 10 }}>
+            <Text style={{ fontSize: 20, lineHeight: 1.5, color: '#1A2230' }}>
+                代码仓库：github.com/rap1eeer/Warehouse_Agent_Sim
+            </Text>
+            <Text style={{ fontSize: 20, lineHeight: 1.5, color: '#1A2230' }}>
+                复现实验：python scripts/team_experiment.py
+            </Text>
+        </Box>
+    </Box>
+</Slide>

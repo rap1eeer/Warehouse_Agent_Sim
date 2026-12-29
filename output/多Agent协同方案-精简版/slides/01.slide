@@ -1,0 +1,38 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 10, background: '#1E4FA8' }} />
+
+    <Box style={{ position: 'absolute', top: 150, left: 96, width: 1088, flexDirection: 'column' }}>
+        <Text style={{ fontSize: 18, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 2 }}>
+            《AI Agent 开发技术》课程项目 · 第八章讨论题
+        </Text>
+        <Text style={{ marginTop: 32, fontSize: 60, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>
+            多 Agent 协同：做了什么，有什么用
+        </Text>
+        <Text style={{ marginTop: 24, fontSize: 24, lineHeight: 1.5, color: '#4A5568' }}>
+            在仓库调度 Agent 里拆出三个分工角色，用规则裁决冲突，再用实验验证它确实有用
+        </Text>
+        <Box style={{ marginTop: 36, width: 1088, height: 1, background: '#D6DCE5' }} />
+        <Box style={{ marginTop: 30, flexDirection: 'row', gap: 14 }}>
+            {['角色分工', '冲突裁决', '实验验证'].map((t) => (
+                <Box style={{ paddingLeft: 20, paddingRight: 20, paddingTop: 9, paddingBottom: 9, background: '#E8EFF8', borderRadius: 4 }}>
+                    <Text style={{ fontSize: 19, color: '#1E4FA8', fontWeight: 'bold' }}>{t}</Text>
+                </Box>
+            ))}
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', left: 0, top: 616, width: 1280, height: 104, background: '#F7F9FC', borderTop: '1px solid #D6DCE5', flexDirection: 'row', alignItems: 'center', paddingLeft: 96, paddingRight: 96 }}>
+        <Box style={{ flex: 1, flexDirection: 'column', gap: 4 }}>
+            <Text style={{ fontSize: 14, color: '#4A5568' }}>项目</Text>
+            <Text style={{ fontSize: 18, color: '#1A2230' }}>多要素仓库调度智能体</Text>
+        </Box>
+        <Box style={{ flex: 1, flexDirection: 'column', gap: 4 }}>
+            <Text style={{ fontSize: 14, color: '#4A5568' }}>汇报人</Text>
+            <Text style={{ fontSize: 18, color: '#1A2230' }}>项目组</Text>
+        </Box>
+        <Box style={{ flex: 1, flexDirection: 'column', gap: 4 }}>
+            <Text style={{ fontSize: 14, color: '#4A5568' }}>时间</Text>
+            <Text style={{ fontSize: 18, color: '#1A2230' }}>2026 年 12 月</Text>
+        </Box>
+    </Box>
+</Slide>

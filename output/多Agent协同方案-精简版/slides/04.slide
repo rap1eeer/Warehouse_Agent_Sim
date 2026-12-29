@@ -1,0 +1,41 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: '60px 60px 60px 60px', position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+
+    <Box style={{ width: '100%', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>03 有什么用</Text>
+        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>四个实际作用，都落在项目里</Text>
+        <Box style={{ marginTop: 12, width: '100%', height: 1, background: '#D6DCE5' }} />
+    </Box>
+
+    <Box style={{ marginTop: 26, width: 1160, flexDirection: 'row', flexWrap: 'wrap', gap: 20 }}>
+        <Box style={{ width: 560, height: 190, background: '#F7F9FC', borderRadius: 8, paddingLeft: 28, paddingRight: 28, paddingTop: 22, paddingBottom: 20, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>各管一摊，目标不打架</Text>
+            <Text style={{ marginTop: 10, fontSize: 20, lineHeight: 1.55, color: '#1A2230' }}>
+                调度盯吞吐，诊断盯交付，不用一人同时背两个目标
+            </Text>
+        </Box>
+        <Box style={{ width: 560, height: 190, background: '#F7F9FC', borderRadius: 8, paddingLeft: 28, paddingRight: 28, paddingTop: 22, paddingBottom: 20, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>互不拖慢</Text>
+            <Text style={{ marginTop: 10, fontSize: 20, lineHeight: 1.55, color: '#1A2230' }}>
+                调度和诊断各跑各的线程，诊断慢一点也不会卡住派工
+            </Text>
+        </Box>
+        <Box style={{ width: 560, height: 190, background: '#F7F9FC', borderRadius: 8, paddingLeft: 28, paddingRight: 28, paddingTop: 22, paddingBottom: 20, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>冲突有裁决</Text>
+            <Text style={{ marginTop: 10, fontSize: 20, lineHeight: 1.55, color: '#1A2230' }}>
+                调度想延后还能救的订单时，诊断能拦住，规则按优先级重新拍板
+            </Text>
+        </Box>
+        <Box style={{ width: 560, height: 190, background: '#F7F9FC', borderRadius: 8, paddingLeft: 28, paddingRight: 28, paddingTop: 22, paddingBottom: 20, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>全程可查</Text>
+            <Text style={{ marginTop: 10, fontSize: 20, lineHeight: 1.55, color: '#1A2230' }}>
+                每条意见都记着谁说的、第几轮、把握多大，能回放、能写测试
+            </Text>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#5B6B7F' }}>多 Agent 协同方案 · 精简汇报</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>04 / 08</Text>
+    </Box>
+</Slide>

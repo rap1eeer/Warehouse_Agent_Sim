@@ -1,0 +1,42 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: '60px 60px 60px 60px', position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+
+    <Box style={{ width: '100%', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>01 做了什么</Text>
+        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>一页看懂：从「一个人全包」到「一个小组分工」</Text>
+        <Box style={{ marginTop: 12, width: '100%', height: 1, background: '#D6DCE5' }} />
+    </Box>
+
+    <Box style={{ marginTop: 28, width: 1160, flexDirection: 'row', gap: 40 }}>
+        <Box style={{ width: 560, height: 320, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, paddingLeft: 30, paddingRight: 30, paddingTop: 26, paddingBottom: 26, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 16, color: '#5B6B7F', fontWeight: 'bold', letterSpacing: 1 }}>原来</Text>
+            <Text style={{ marginTop: 6, fontSize: 26, fontWeight: 'bold', color: '#1A2230' }}>一个 Agent 全包</Text>
+            <Box style={{ marginTop: 18, flexDirection: 'column', gap: 10 }}>
+                <Text style={{ fontSize: 20, lineHeight: 1.45, color: '#1A2230' }}>接单、派工、处理异常，全由它一个脑子想</Text>
+                <Text style={{ fontSize: 20, lineHeight: 1.45, color: '#1A2230' }}>目标混在一起：既要车跑得快，又要每单都保住</Text>
+                <Text style={{ fontSize: 20, lineHeight: 1.45, color: '#4A5568' }}>结果：顾了吞吐，就容易把还能救的订单延后</Text>
+            </Box>
+        </Box>
+
+        <Box style={{ width: 560, height: 320, background: '#F0F5FC', border: '1px solid #3D7BD9', borderRadius: 8, paddingLeft: 30, paddingRight: 30, paddingTop: 26, paddingBottom: 26, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 16, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 1 }}>现在</Text>
+            <Text style={{ marginTop: 6, fontSize: 26, fontWeight: 'bold', color: '#0E3F8C' }}>三个角色 + 一个仲裁</Text>
+            <Box style={{ marginTop: 18, flexDirection: 'column', gap: 10 }}>
+                <Text style={{ fontSize: 20, lineHeight: 1.45, color: '#1A2230' }}>接单、调度、诊断各管一摊，各盯一个目标</Text>
+                <Text style={{ fontSize: 20, lineHeight: 1.45, color: '#1A2230' }}>意见冲突时能互相拦，最后由规则拍板</Text>
+                <Text style={{ fontSize: 20, lineHeight: 1.45, color: '#0E3F8C', fontWeight: 'bold' }}>结果：少犯错，还能说清为什么这么决策</Text>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ marginTop: 26, width: 1160, background: '#0E3F8C', borderRadius: 6, paddingTop: 16, paddingBottom: 16, paddingLeft: 26, paddingRight: 26 }}>
+        <Text style={{ fontSize: 21, lineHeight: 1.45, color: '#FFFFFF', fontWeight: 'bold' }}>
+            一句话：把「一个 Agent 扛所有事」改成「一个小组，有分工、能沟通、有裁决」；启动加 --multi-agent 就能切换，默认仍是单 Agent 做对照。
+        </Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#5B6B7F' }}>多 Agent 协同方案 · 精简汇报</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>02 / 08</Text>
+    </Box>
+</Slide>

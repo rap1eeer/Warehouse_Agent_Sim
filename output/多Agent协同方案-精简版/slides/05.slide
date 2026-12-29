@@ -1,0 +1,52 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: '60px 60px 60px 60px', position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+
+    <Box style={{ width: '100%', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>04 冲突怎么解决</Text>
+        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>一个真实例子：调度要延后，诊断说不行</Text>
+        <Box style={{ marginTop: 12, width: '100%', height: 1, background: '#D6DCE5' }} />
+    </Box>
+
+    <Box style={{ marginTop: 24, width: 1160, flexDirection: 'column', gap: 14 }}>
+        <Box style={{ width: 1160, height: 96, background: '#F7F9FC', borderRadius: 8, flexDirection: 'row', alignItems: 'center', paddingLeft: 30, paddingRight: 30, gap: 22 }}>
+            <Box style={{ width: 52, height: 52, borderRadius: 26, background: '#D6DCE5', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>1</Text>
+            </Box>
+            <Box style={{ flex: 1, flexDirection: 'column', gap: 3 }}>
+                <Text style={{ fontSize: 15, color: '#5B6B7F', fontWeight: 'bold' }}>调度 Agent 提出</Text>
+                <Text style={{ fontSize: 21, lineHeight: 1.4, color: '#1A2230' }}>运力不够，建议把订单 #002 延后处理（它其实还剩 25 秒，还能救）</Text>
+            </Box>
+        </Box>
+
+        <Box style={{ width: 1160, height: 96, background: '#F7F9FC', borderRadius: 8, flexDirection: 'row', alignItems: 'center', paddingLeft: 30, paddingRight: 30, gap: 22 }}>
+            <Box style={{ width: 52, height: 52, borderRadius: 26, background: '#D6DCE5', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>2</Text>
+            </Box>
+            <Box style={{ flex: 1, flexDirection: 'column', gap: 3 }}>
+                <Text style={{ fontSize: 15, color: '#5B6B7F', fontWeight: 'bold' }}>诊断 Agent 反对</Text>
+                <Text style={{ fontSize: 21, lineHeight: 1.4, color: '#1A2230' }}>这单还能救，不该延后；并向调度发出反对意见</Text>
+            </Box>
+        </Box>
+
+        <Box style={{ width: 1160, height: 96, background: '#F7F9FC', borderRadius: 8, flexDirection: 'row', alignItems: 'center', paddingLeft: 30, paddingRight: 30, gap: 22 }}>
+            <Box style={{ width: 52, height: 52, borderRadius: 26, background: '#D6DCE5', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>3</Text>
+            </Box>
+            <Box style={{ flex: 1, flexDirection: 'column', gap: 3 }}>
+                <Text style={{ fontSize: 15, color: '#5B6B7F', fontWeight: 'bold' }}>仲裁规则拍板</Text>
+                <Text style={{ fontSize: 21, lineHeight: 1.4, color: '#1A2230' }}>按「安全 &gt; 完整交付 &gt; 吞吐」裁决：不延后，调车去救</Text>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ marginTop: 22, width: 1160, background: '#0E3F8C', borderRadius: 6, paddingTop: 16, paddingBottom: 16, paddingLeft: 26, paddingRight: 26 }}>
+        <Text style={{ fontSize: 21, lineHeight: 1.45, color: '#FFFFFF', fontWeight: 'bold' }}>
+            实测里，单 Agent 连问模型两次都选择延后；多了诊断反对和规则裁决，才把这单救回来。
+        </Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#5B6B7F' }}>多 Agent 协同方案 · 精简汇报</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>05 / 08</Text>
+    </Box>
+</Slide>

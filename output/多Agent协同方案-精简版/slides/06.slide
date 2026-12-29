@@ -1,0 +1,58 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: '60px 60px 60px 60px', position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+
+    <Box style={{ width: '100%', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>05 怎么证明有用</Text>
+        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>有用的是「分工 + 互相约束」，不是多调几次模型</Text>
+        <Box style={{ marginTop: 12, width: '100%', height: 1, background: '#D6DCE5' }} />
+    </Box>
+
+    <Text style={{ marginTop: 18, fontSize: 19, lineHeight: 1.45, color: '#4A5568' }}>
+        同一个场景（两单争一辆车）、同一个模型（deepseek-chat），只改协作方式，对比 4 种做法：
+    </Text>
+
+    <Table
+        style={{ marginTop: 14, width: '100%', height: 330 }}
+        defaultTextStyle={{ fontSize: 20, color: '#1A2230', lineHeight: 1.35 }}
+        defaultParagraphStyle={{ textAlign: 'left' }}
+        defaultCellStyle={{ border: { bottom: { width: 1, color: '#E5E7EB' } }, paddingLeft: 18, paddingRight: 18, paddingTop: 8, paddingBottom: 8 }}
+        cells={[
+            [
+                { text: '做法', textStyle: { bold: true, color: '#FFFFFF', fontSize: 20 }, cellStyle: { background: { color: '#0E3F8C' } } },
+                { text: '调用模型', textStyle: { bold: true, color: '#FFFFFF', fontSize: 20 }, cellStyle: { background: { color: '#0E3F8C' } } },
+                { text: '结果', textStyle: { bold: true, color: '#FFFFFF', fontSize: 20 }, cellStyle: { background: { color: '#0E3F8C' } } },
+            ],
+            [
+                { text: '单 Agent，一个脑子全包', textStyle: { bold: true } },
+                '2 次',
+                { text: '没达标：把还能救的订单延后了', textStyle: { color: '#B03A37' } },
+            ],
+            [
+                { text: '单 Agent，多问模型两次', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '4 次', cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '没达标：token 翻倍也没用', textStyle: { color: '#B03A37' }, cellStyle: { background: { color: '#F7F9FC' } } },
+            ],
+            [
+                { text: '三个角色，但互不沟通', textStyle: { bold: true } },
+                '2 次',
+                { text: '没达标：还是原来的建议', textStyle: { color: '#B03A37' } },
+            ],
+            [
+                { text: '三个角色 + 沟通裁决', textStyle: { bold: true, color: '#0E3F8C' }, cellStyle: { background: { color: '#F0F5FC' } } },
+                { text: '2 次', cellStyle: { background: { color: '#F0F5FC' } } },
+                { text: '达标：冲突被纠正 ✓', textStyle: { bold: true, color: '#1E6B3A' }, cellStyle: { background: { color: '#F0F5FC' } } },
+            ],
+        ]}
+    />
+
+    <Box style={{ marginTop: 18, width: 1160, background: '#0E3F8C', borderRadius: 6, paddingTop: 16, paddingBottom: 16, paddingLeft: 26, paddingRight: 26 }}>
+        <Text style={{ fontSize: 21, lineHeight: 1.45, color: '#FFFFFF', fontWeight: 'bold' }}>
+            结论：调用次数一样（都是 2 次）时，只有带沟通和裁决的小组做对了；单纯多问两次模型，既没做对、花费还翻倍。
+        </Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#5B6B7F' }}>多 Agent 协同方案 · 精简汇报</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>06 / 08</Text>
+    </Box>
+</Slide>

@@ -1,0 +1,48 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: '60px 60px 60px 60px', position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+
+    <Box style={{ width: '100%', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>06 怎么用 · 边界</Text>
+        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>一条参数就能切换，也清楚它现在还不能做什么</Text>
+        <Box style={{ marginTop: 12, width: '100%', height: 1, background: '#D6DCE5' }} />
+    </Box>
+
+    <Box style={{ marginTop: 24, width: 1160, flexDirection: 'row', gap: 40 }}>
+        <Box style={{ width: 560, height: 450, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 8, paddingLeft: 28, paddingRight: 28, paddingTop: 22, paddingBottom: 22, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>怎么用</Text>
+            <Box style={{ marginTop: 14, background: '#0E3F8C', borderRadius: 6, paddingTop: 12, paddingBottom: 12, paddingLeft: 18, paddingRight: 18 }}>
+                <Text style={{ fontSize: 19, color: '#FFFFFF', fontFamily: 'Consolas', fontWeight: 'bold' }}>python run.py --multi-agent</Text>
+            </Box>
+            <Box style={{ marginTop: 14, flexDirection: 'column', gap: 9 }}>
+                <Text style={{ fontSize: 18, lineHeight: 1.45, color: '#1A2230' }}>· 加参数：启用三个角色 + 仲裁</Text>
+                <Text style={{ fontSize: 18, lineHeight: 1.45, color: '#1A2230' }}>· 不加参数：默认单 Agent，用来对照</Text>
+                <Text style={{ fontSize: 18, lineHeight: 1.45, color: '#1A2230' }}>· 代码：agent/team.py　说明：docs/team.md</Text>
+                <Text style={{ fontSize: 18, lineHeight: 1.45, color: '#1A2230' }}>· 演示：scripts/team_demo.py（不调模型）</Text>
+                <Text style={{ fontSize: 18, lineHeight: 1.45, color: '#1A2230' }}>· 实验：scripts/team_experiment.py</Text>
+            </Box>
+        </Box>
+
+        <Box style={{ width: 560, height: 450, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 8, paddingLeft: 28, paddingRight: 28, paddingTop: 22, paddingBottom: 22, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>边界（还没做到的）</Text>
+            <Box style={{ marginTop: 14, flexDirection: 'column', gap: 14 }}>
+                <Box style={{ flexDirection: 'column', gap: 3 }}>
+                    <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1A2230' }}>1. 只验证了一个典型场景</Text>
+                    <Text style={{ fontSize: 17, lineHeight: 1.45, color: '#4A5568' }}>两单争一辆车的一次实测；要下统计结论，还需多场景、多次重复</Text>
+                </Box>
+                <Box style={{ flexDirection: 'column', gap: 3 }}>
+                    <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1A2230' }}>2. 不是所有环节都值得拆</Text>
+                    <Text style={{ fontSize: 17, lineHeight: 1.45, color: '#4A5568' }}>固定规则能定的交给规则；只拆三个需要判断的决策点</Text>
+                </Box>
+                <Box style={{ flexDirection: 'column', gap: 3 }}>
+                    <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1A2230' }}>3. 协调是有成本的</Text>
+                    <Text style={{ fontSize: 17, lineHeight: 1.45, color: '#4A5568' }}>多了约 560 行代码和消息、预算、超时机制，场景里没有冲突时收益有限</Text>
+                </Box>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#5B6B7F' }}>多 Agent 协同方案 · 精简汇报</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>07 / 08</Text>
+    </Box>
+</Slide>
