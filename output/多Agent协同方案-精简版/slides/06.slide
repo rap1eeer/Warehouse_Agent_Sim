@@ -2,52 +2,76 @@
     <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
 
     <Box style={{ width: '100%', flexDirection: 'column' }}>
-        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>05 怎么证明有用</Text>
-        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>有用的是「分工 + 互相约束」，不是多调几次模型</Text>
+        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>05 对比实验</Text>
+        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>只改协作方式，看谁能把还能救的订单救回来</Text>
         <Box style={{ marginTop: 12, width: '100%', height: 1, background: '#D6DCE5' }} />
     </Box>
 
-    <Text style={{ marginTop: 18, fontSize: 19, lineHeight: 1.45, color: '#4A5568' }}>
-        同一个场景（两单争一辆车）、同一个模型（deepseek-chat），只改协作方式，对比 4 种做法：
-    </Text>
+    <Box style={{ marginTop: 14, width: 1160, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Box style={{ paddingLeft: 14, paddingRight: 14, paddingTop: 6, paddingBottom: 6, background: '#E8EFF8', borderRadius: 4 }}>
+            <Text style={{ fontSize: 17, color: '#1E4FA8', fontWeight: 'bold' }}>同一场景：两单争一辆车</Text>
+        </Box>
+        <Box style={{ paddingLeft: 14, paddingRight: 14, paddingTop: 6, paddingBottom: 6, background: '#E8EFF8', borderRadius: 4 }}>
+            <Text style={{ fontSize: 17, color: '#1E4FA8', fontWeight: 'bold' }}>同一模型：deepseek-chat</Text>
+        </Box>
+        <Box style={{ paddingLeft: 14, paddingRight: 14, paddingTop: 6, paddingBottom: 6, background: '#E8EFF8', borderRadius: 4 }}>
+            <Text style={{ fontSize: 17, color: '#1E4FA8', fontWeight: 'bold' }}>判定：还能救的订单不能被延后</Text>
+        </Box>
+    </Box>
 
-    <Table
-        style={{ marginTop: 14, width: '100%', height: 330 }}
-        defaultTextStyle={{ fontSize: 20, color: '#1A2230', lineHeight: 1.35 }}
-        defaultParagraphStyle={{ textAlign: 'left' }}
-        defaultCellStyle={{ border: { bottom: { width: 1, color: '#E5E7EB' } }, paddingLeft: 18, paddingRight: 18, paddingTop: 8, paddingBottom: 8 }}
-        cells={[
-            [
-                { text: '做法', textStyle: { bold: true, color: '#FFFFFF', fontSize: 20 }, cellStyle: { background: { color: '#0E3F8C' } } },
-                { text: '调用模型', textStyle: { bold: true, color: '#FFFFFF', fontSize: 20 }, cellStyle: { background: { color: '#0E3F8C' } } },
-                { text: '结果', textStyle: { bold: true, color: '#FFFFFF', fontSize: 20 }, cellStyle: { background: { color: '#0E3F8C' } } },
-            ],
-            [
-                { text: '单 Agent，一个脑子全包', textStyle: { bold: true } },
-                '2 次',
-                { text: '没达标：把还能救的订单延后了', textStyle: { color: '#B03A37' } },
-            ],
-            [
-                { text: '单 Agent，多问模型两次', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
-                { text: '4 次', cellStyle: { background: { color: '#F7F9FC' } } },
-                { text: '没达标：token 翻倍也没用', textStyle: { color: '#B03A37' }, cellStyle: { background: { color: '#F7F9FC' } } },
-            ],
-            [
-                { text: '三个角色，但互不沟通', textStyle: { bold: true } },
-                '2 次',
-                { text: '没达标：还是原来的建议', textStyle: { color: '#B03A37' } },
-            ],
-            [
-                { text: '三个角色 + 沟通裁决', textStyle: { bold: true, color: '#0E3F8C' }, cellStyle: { background: { color: '#F0F5FC' } } },
-                { text: '2 次', cellStyle: { background: { color: '#F0F5FC' } } },
-                { text: '达标：冲突被纠正 ✓', textStyle: { bold: true, color: '#1E6B3A' }, cellStyle: { background: { color: '#F0F5FC' } } },
-            ],
-        ]}
-    />
+    <Box style={{ marginTop: 18, width: 1160, flexDirection: 'column', gap: 12 }}>
+        <Box style={{ width: 1160, height: 68, background: '#F7F9FC', borderRadius: 6, flexDirection: 'row', alignItems: 'center', paddingLeft: 22, paddingRight: 22, gap: 18 }}>
+            <Box style={{ width: 250, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230' }}>单 Agent 全包</Text>
+                <Text style={{ fontSize: 14, color: '#5B6B7F' }}>调用模型 2 次</Text>
+            </Box>
+            <Box style={{ width: 430, height: 22, background: '#EEF1F6', borderRadius: 4 }}>
+                <Box style={{ width: 217, height: 22, background: '#B8C5D8', borderRadius: 4 }} />
+            </Box>
+            <Text style={{ width: 112, fontSize: 18, color: '#4A5568' }}>1861 token</Text>
+            <Text style={{ width: 236, fontSize: 18, color: '#B03A37', fontWeight: 'bold' }}>没达标：延后可救订单</Text>
+        </Box>
 
-    <Box style={{ marginTop: 18, width: 1160, background: '#0E3F8C', borderRadius: 6, paddingTop: 16, paddingBottom: 16, paddingLeft: 26, paddingRight: 26 }}>
-        <Text style={{ fontSize: 21, lineHeight: 1.45, color: '#FFFFFF', fontWeight: 'bold' }}>
-            结论：调用次数一样（都是 2 次）时，只有带沟通和裁决的小组做对了；单纯多问两次模型，既没做对、花费还翻倍。
+        <Box style={{ width: 1160, height: 68, background: '#F7F9FC', borderRadius: 6, flexDirection: 'row', alignItems: 'center', paddingLeft: 22, paddingRight: 22, gap: 18 }}>
+            <Box style={{ width: 250, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230' }}>单 Agent，多问两次</Text>
+                <Text style={{ fontSize: 14, color: '#5B6B7F' }}>调用模型 4 次</Text>
+            </Box>
+            <Box style={{ width: 430, height: 22, background: '#EEF1F6', borderRadius: 4 }}>
+                <Box style={{ width: 430, height: 22, background: '#B8C5D8', borderRadius: 4 }} />
+            </Box>
+            <Text style={{ width: 112, fontSize: 18, color: '#4A5568' }}>3696 token</Text>
+            <Text style={{ width: 236, fontSize: 18, color: '#B03A37', fontWeight: 'bold' }}>没达标：花费翻倍也没用</Text>
+        </Box>
+
+        <Box style={{ width: 1160, height: 68, background: '#F7F9FC', borderRadius: 6, flexDirection: 'row', alignItems: 'center', paddingLeft: 22, paddingRight: 22, gap: 18 }}>
+            <Box style={{ width: 250, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230' }}>三角色，互不沟通</Text>
+                <Text style={{ fontSize: 14, color: '#5B6B7F' }}>调用模型 2 次</Text>
+            </Box>
+            <Box style={{ width: 430, height: 22, background: '#EEF1F6', borderRadius: 4 }}>
+                <Box style={{ width: 229, height: 22, background: '#B8C5D8', borderRadius: 4 }} />
+            </Box>
+            <Text style={{ width: 112, fontSize: 18, color: '#4A5568' }}>1965 token</Text>
+            <Text style={{ width: 236, fontSize: 18, color: '#B03A37', fontWeight: 'bold' }}>没达标：还是原来建议</Text>
+        </Box>
+
+        <Box style={{ width: 1160, height: 68, background: '#F0F5FC', border: '1px solid #3D7BD9', borderRadius: 6, flexDirection: 'row', alignItems: 'center', paddingLeft: 22, paddingRight: 22, gap: 18 }}>
+            <Box style={{ width: 250, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>三角色 + 沟通裁决</Text>
+                <Text style={{ fontSize: 14, color: '#5B6B7F' }}>调用模型 2 次</Text>
+            </Box>
+            <Box style={{ width: 430, height: 22, background: '#DCE6F5', borderRadius: 4 }}>
+                <Box style={{ width: 235, height: 22, background: '#1E4FA8', borderRadius: 4 }} />
+            </Box>
+            <Text style={{ width: 112, fontSize: 18, color: '#1E4FA8', fontWeight: 'bold' }}>2024 token</Text>
+            <Text style={{ width: 236, fontSize: 18, color: '#1E6B3A', fontWeight: 'bold' }}>达标：冲突被纠正</Text>
+        </Box>
+    </Box>
+
+    <Box style={{ marginTop: 18, width: 1160, background: '#0E3F8C', borderRadius: 6, paddingTop: 14, paddingBottom: 14, paddingLeft: 24, paddingRight: 24 }}>
+        <Text style={{ fontSize: 20, lineHeight: 1.45, color: '#FFFFFF', fontWeight: 'bold' }}>
+            对比下来：多问两次模型，花费翻倍照样错；三角色不沟通，和单 Agent 一样错；只有「分工 + 沟通裁决」用同样的 2 次调用做对了。
         </Text>
     </Box>
 
