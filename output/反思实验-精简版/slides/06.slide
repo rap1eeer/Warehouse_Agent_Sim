@@ -1,0 +1,52 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: '60px 60px 60px 60px', position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+
+    <Box style={{ width: '100%', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>05 对应要点 · 边界</Text>
+        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>有标准、有信号、有动作；也说清边界</Text>
+        <Box style={{ marginTop: 12, width: '100%', height: 1, background: '#D6DCE5' }} />
+    </Box>
+
+    <Box style={{ marginTop: 24, width: 1160, flexDirection: 'row', gap: 40 }}>
+        <Box style={{ width: 560, flexDirection: 'column', gap: 14 }}>
+            <Box style={{ width: 560, height: 112, background: '#F7F9FC', borderRadius: 6, flexDirection: 'row', alignItems: 'center', paddingLeft: 22, paddingRight: 22, gap: 18 }}>
+                <Box style={{ width: 92, height: 56, background: '#E8EFF8', borderRadius: 4, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8' }}>有标准</Text>
+                </Box>
+                <Text style={{ flex: 1, fontSize: 19, lineHeight: 1.45, color: '#1A2230' }}>可救订单不得延后，权重不得低于 1.0</Text>
+            </Box>
+            <Box style={{ width: 560, height: 112, background: '#F7F9FC', borderRadius: 6, flexDirection: 'row', alignItems: 'center', paddingLeft: 22, paddingRight: 22, gap: 18 }}>
+                <Box style={{ width: 92, height: 56, background: '#E8EFF8', borderRadius: 4, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8' }}>有信号</Text>
+                </Box>
+                <Text style={{ flex: 1, fontSize: 19, lineHeight: 1.45, color: '#1A2230' }}>仲裁器的违规记录，程序判，不靠模型自评</Text>
+            </Box>
+            <Box style={{ width: 560, height: 112, background: '#F7F9FC', borderRadius: 6, flexDirection: 'row', alignItems: 'center', paddingLeft: 22, paddingRight: 22, gap: 18 }}>
+                <Box style={{ width: 92, height: 56, background: '#E8EFF8', borderRadius: 4, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8' }}>有动作</Text>
+                </Box>
+                <Text style={{ flex: 1, fontSize: 19, lineHeight: 1.45, color: '#1A2230' }}>把违规写成 1 条经验规则，下一轮直接拦下</Text>
+            </Box>
+        </Box>
+
+        <Box style={{ width: 560, height: 364, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6, paddingLeft: 24, paddingRight: 24, paddingTop: 18, paddingBottom: 18, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>边界（还没做到的）</Text>
+            <Box style={{ marginTop: 12, flexDirection: 'column', gap: 11 }}>
+                <Text style={{ fontSize: 17, lineHeight: 1.45, color: '#1A2230' }}>1. 只跑了 1 个场景、4 轮、1 个模型，是机制验证，不是统计结论</Text>
+                <Text style={{ fontSize: 17, lineHeight: 1.45, color: '#1A2230' }}>2. 规则条件（停站久、一件没送）是按这个现场写的，换场景要重新验证</Text>
+                <Text style={{ fontSize: 17, lineHeight: 1.45, color: '#1A2230' }}>3. 提示里写了规则，模型仍可能再犯；真正兜底的是外部校验</Text>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ marginTop: 22, width: 1160, background: '#0E3F8C', borderRadius: 6, paddingTop: 14, paddingBottom: 14, paddingLeft: 24, paddingRight: 24 }}>
+        <Text style={{ fontSize: 19, lineHeight: 1.45, color: '#FFFFFF', fontWeight: 'bold' }}>
+            一句话：先把对错交给程序判，再把教训写成规则 —— 这就是最便宜、也最可靠的反思闭环。
+        </Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#5B6B7F' }}>反思实验 · 精简汇报</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>06 / 07</Text>
+    </Box>
+</Slide>

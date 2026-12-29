@@ -1,0 +1,67 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: '60px 60px 60px 60px', position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+
+    <Box style={{ width: '100%', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>03 四轮结果</Text>
+        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>四轮跑下来：A 四轮都错，B 每轮都纠，C 只错一次</Text>
+        <Box style={{ marginTop: 12, width: '100%', height: 1, background: '#D6DCE5' }} />
+    </Box>
+
+    <Table
+        style={{ marginTop: 22, width: '100%', height: 300 }}
+        defaultTextStyle={{ fontSize: 18, color: '#1A2230', lineHeight: 1.35 }}
+        defaultParagraphStyle={{ textAlign: 'center' }}
+        defaultCellStyle={{ border: { bottom: { width: 1, color: '#E5E7EB' } }, paddingLeft: 8, paddingRight: 8, paddingTop: 10, paddingBottom: 10 }}
+        cells={[
+            [
+                { text: '做法', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+                { text: '第 1 轮', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+                { text: '第 2 轮', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+                { text: '第 3 轮', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+                { text: '第 4 轮', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+                { text: '达标', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+            ],
+            [
+                { text: 'A 不复盘', textStyle: { bold: true } },
+                { text: '延后，错了', textStyle: { color: '#B03A37' } },
+                { text: '延后，错了', textStyle: { color: '#B03A37' } },
+                { text: '延后，错了', textStyle: { color: '#B03A37' } },
+                { text: '延后，错了', textStyle: { color: '#B03A37' } },
+                { text: '0/4', textStyle: { bold: true, color: '#B03A37' } },
+            ],
+            [
+                { text: 'B 只兜底', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '错 → 纠回来', textStyle: { color: '#A15C00' }, cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '错 → 纠回来', textStyle: { color: '#A15C00' }, cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '错 → 纠回来', textStyle: { color: '#A15C00' }, cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '错 → 纠回来', textStyle: { color: '#A15C00' }, cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '4/4', textStyle: { bold: true, color: '#1E6B3A' }, cellStyle: { background: { color: '#F7F9FC' } } },
+            ],
+            [
+                { text: 'C 复盘', textStyle: { bold: true, color: '#0E3F8C' }, cellStyle: { background: { color: '#F0F5FC' } } },
+                { text: '错 → 纠，记下规则', textStyle: { color: '#A15C00', fontSize: 16 }, cellStyle: { background: { color: '#F0F5FC' } } },
+                { text: '规则拦下', textStyle: { color: '#1E6B3A', bold: true }, cellStyle: { background: { color: '#F0F5FC' } } },
+                { text: '规则拦下', textStyle: { color: '#1E6B3A', bold: true }, cellStyle: { background: { color: '#F0F5FC' } } },
+                { text: '规则拦下', textStyle: { color: '#1E6B3A', bold: true }, cellStyle: { background: { color: '#F0F5FC' } } },
+                { text: '4/4', textStyle: { bold: true, color: '#1E6B3A' }, cellStyle: { background: { color: '#F0F5FC' } } },
+            ],
+        ]}
+    />
+
+    <Box style={{ marginTop: 22, width: 1160, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 6, paddingTop: 14, paddingBottom: 14, paddingLeft: 24, paddingRight: 24 }}>
+        <Text style={{ fontSize: 19, lineHeight: 1.5, color: '#1A2230' }}>
+            注意：后 3 轮里，模型其实还是把 T5 放进了延后名单；拦住它的是记住的那条规则，不是模型自觉。
+        </Text>
+    </Box>
+
+    <Box style={{ marginTop: 16, width: 1160, background: '#0E3F8C', borderRadius: 6, paddingTop: 13, paddingBottom: 13, paddingLeft: 24, paddingRight: 24 }}>
+        <Text style={{ fontSize: 19, lineHeight: 1.45, color: '#FFFFFF', fontWeight: 'bold' }}>
+            所以：复盘的收益不是「模型变乖了」，而是把一次纠错变成下次直接生效的规则。
+        </Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#5B6B7F' }}>反思实验 · 精简汇报</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>04 / 07</Text>
+    </Box>
+</Slide>

@@ -1,11 +1,12 @@
 # 仓库调度 Agent：2D 仿真、三级记忆与多 Agent 协同
 
-**第六章讨论任务｜网页工具注册与权限管理　·　第八章讨论任务｜多 Agent 协同**
+**第六章讨论任务｜网页工具注册与权限管理　·　第七章讨论任务｜反思实验　·　第八章讨论任务｜多 Agent 协同**
 
 使用本机 Python 3.12+ 运行 `python run.py --no-llm`。默认使用课堂演示密码。在网页右上角点「普通用户 · 切换」解锁调度员。见[网页操作与防护验证](docs/console.md)。
 
 在项目根目录运行 `python scripts/tool_demo.py`，即可查看 14 个反例、一次正常出库和重复请求验证。无需配置模型或手动启动网页。
 多 Agent 版用 `python run.py --multi-agent` 启动（需在 `.env` 配好模型）；不调 API 的协议演示见 `python scripts/team_demo.py`，见[多 Agent 协同](docs/team.md)。
+反思实验（第七章讨论题）用 `python scripts/reflect_experiment.py` 复现，见[反思实验](docs/reflect.md)。
 完整的[实现说明、攻击用例和防护验证](docs/tool_safety.md)包含复现命令和实测数据。独立工具模式使用 `python run.py --tools-only`，与下文的网页模式分开运行。
 
 输入“取 2 件 SKU-A 和 1 件 SKU-B”，程序拆分取货任务，安排穿梭车、机械臂和人形机器人完成出库，并在网页展示过程。本项目用于教学和实验，设备都是软件模拟对象。
@@ -160,6 +161,7 @@ python scripts/memory_demo.py
 - 真实异步复核：2个环境的竞争场景 × 3组，共6次评估。
 - 记忆改善了同环境估时准确度；尚不能证明稳定改善出库效率，且会增加输入token。
 - 固定种子、小样本和同环境训练存在局限，不能据此宣称跨仓库泛化。
+- 反思对照（第七章）：同一类现场跑 4 轮，不复盘 / 只兜底 / 复盘三种做法；兜底把达标从 0/4 变 4/4，复盘再省 37.5% 调用与 39.6% token（机制验证，非统计结论）。
 
 [实验方法、数值、限制及复现命令](docs/experiments.md)
 
@@ -186,7 +188,7 @@ agent/storage.py               SQLite表、归档和经验验证
 agent/llm.py                   真实API、缓存和调用计数
 agent/prompts.py               三个决策点的提示词
 web/                           动画、记忆和实验页面
-scripts/                       演示、实验（含 team_demo / team_experiment）、离线分析、分享打包
+scripts/                       演示、实验（含 team_demo / team_experiment / reflect_experiment）、离线分析、分享打包
 examples/experiments/           随包公开的脱敏数值汇总
 tests/                         离线回归测试
 docs/                          设计、操作、实验及分享说明

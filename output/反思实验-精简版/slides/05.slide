@@ -1,0 +1,65 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: '60px 60px 60px 60px', position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+
+    <Box style={{ width: '100%', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>04 结果数字</Text>
+        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>兜底把 0/4 变成 4/4，复盘再省掉近一半开销</Text>
+        <Box style={{ marginTop: 12, width: '100%', height: 1, background: '#D6DCE5' }} />
+    </Box>
+
+    <Table
+        style={{ marginTop: 18, width: '100%', height: 380 }}
+        defaultTextStyle={{ fontSize: 19, color: '#1A2230', lineHeight: 1.35 }}
+        defaultParagraphStyle={{ textAlign: 'center' }}
+        defaultCellStyle={{ border: { bottom: { width: 1, color: '#E5E7EB' } }, paddingLeft: 12, paddingRight: 12, paddingTop: 8, paddingBottom: 8 }}
+        cells={[
+            [
+                { text: '看什么', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+                { text: 'A 不复盘', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+                { text: 'B 只兜底', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+                { text: 'C 复盘', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+            ],
+            [
+                { text: '达标', textStyle: { bold: true } },
+                { text: '0/4', textStyle: { color: '#B03A37', bold: true } },
+                '4/4',
+                { text: '4/4', textStyle: { color: '#1E6B3A', bold: true }, cellStyle: { background: { color: '#F0F5FC' } } },
+            ],
+            [
+                { text: '走诊断 + 仲裁纠错', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '0 次（没人纠）', cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '4 次（每轮都纠）', cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '1 次（后 3 轮靠规则）', textStyle: { color: '#0E3F8C', bold: true }, cellStyle: { background: { color: '#F0F5FC' } } },
+            ],
+            [
+                { text: '模型调用', textStyle: { bold: true } },
+                '4 次',
+                '8 次',
+                { text: '5 次', textStyle: { color: '#0E3F8C', bold: true }, cellStyle: { background: { color: '#F0F5FC' } } },
+            ],
+            [
+                { text: 'token 合计', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '3684', cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '8093', cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '4888', textStyle: { color: '#0E3F8C', bold: true }, cellStyle: { background: { color: '#F0F5FC' } } },
+            ],
+            [
+                { text: '后 3 轮 token', textStyle: { bold: true } },
+                { text: '2769', textStyle: { color: '#5B6B7F' } },
+                { text: '6071', textStyle: { color: '#5B6B7F' } },
+                { text: '2863', textStyle: { color: '#0E3F8C', bold: true }, cellStyle: { background: { color: '#F0F5FC' } } },
+            ],
+        ]}
+    />
+
+    <Box style={{ marginTop: 16, width: 1160, background: '#0E3F8C', borderRadius: 6, paddingTop: 14, paddingBottom: 14, paddingLeft: 24, paddingRight: 24 }}>
+        <Text style={{ fontSize: 19, lineHeight: 1.45, color: '#FFFFFF', fontWeight: 'bold' }}>
+            同样 4/4 达标：复盘让模型调用从 8 次降到 5 次（少 37.5%），token 从 8093 降到 4888（少 39.6%），纠错从每轮 1 次变成只错 1 次。
+        </Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#5B6B7F' }}>反思实验 · 精简汇报</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>05 / 07</Text>
+    </Box>
+</Slide>

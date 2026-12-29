@@ -1,0 +1,48 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: '60px 60px 60px 60px', position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+
+    <Box style={{ width: '100%', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>01 讨论题</Text>
+        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>两个问题，先用两句话回答</Text>
+        <Box style={{ marginTop: 12, width: '100%', height: 1, background: '#D6DCE5' }} />
+    </Box>
+
+    <Box style={{ marginTop: 24, width: 1160, flexDirection: 'column', gap: 18 }}>
+        <Box style={{ width: 1160, background: '#F7F9FC', borderRadius: 8, paddingLeft: 28, paddingRight: 28, paddingTop: 20, paddingBottom: 20, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 15, color: '#1E4FA8', fontWeight: 'bold' }}>问题 1</Text>
+            <Text style={{ marginTop: 4, fontSize: 22, fontWeight: 'bold', color: '#1A2230' }}>
+                你的任务里，最便宜且最可靠的验证信号是什么？
+            </Text>
+            <Text style={{ marginTop: 10, fontSize: 20, lineHeight: 1.45, color: '#0E3F8C', fontWeight: 'bold' }}>
+                答：仿真器的硬结果 —— 可救订单有没有被延后、权重有没有低于 1.0。
+            </Text>
+            <Text style={{ marginTop: 4, fontSize: 17, lineHeight: 1.45, color: '#4A5568' }}>
+                程序直接算，0 token、不调模型、不靠模型自评。
+            </Text>
+        </Box>
+
+        <Box style={{ width: 1160, background: '#F7F9FC', borderRadius: 8, paddingLeft: 28, paddingRight: 28, paddingTop: 20, paddingBottom: 20, flexDirection: 'column' }}>
+            <Text style={{ fontSize: 15, color: '#1E4FA8', fontWeight: 'bold' }}>问题 2</Text>
+            <Text style={{ marginTop: 4, fontSize: 22, fontWeight: 'bold', color: '#1A2230' }}>
+                如何设计一个实验，量化反思带来的收益？
+            </Text>
+            <Text style={{ marginTop: 10, fontSize: 20, lineHeight: 1.45, color: '#0E3F8C', fontWeight: 'bold' }}>
+                答：同一类现场跑 4 轮，比三种做法：不复盘 / 只兜底不复盘 / 复盘。
+            </Text>
+            <Text style={{ marginTop: 4, fontSize: 17, lineHeight: 1.45, color: '#4A5568' }}>
+                看四件事：达标、纠错次数、模型调用次数、token。
+            </Text>
+        </Box>
+    </Box>
+
+    <Box style={{ marginTop: 22, width: 1160, background: '#0E3F8C', borderRadius: 6, paddingTop: 14, paddingBottom: 14, paddingLeft: 24, paddingRight: 24 }}>
+        <Text style={{ fontSize: 19, lineHeight: 1.45, color: '#FFFFFF', fontWeight: 'bold' }}>
+            对应要点：反思必须有标准、有信号、有动作；自评不可靠，外部验证才是锚点；经验固化是长期能力的关键。
+        </Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#5B6B7F' }}>反思实验 · 精简汇报</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>02 / 07</Text>
+    </Box>
+</Slide>

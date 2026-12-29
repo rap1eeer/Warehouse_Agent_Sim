@@ -1,0 +1,20 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: 0, position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 10, background: '#1E4FA8' }} />
+
+    <Box style={{ position: 'absolute', top: 200, left: 96, width: 1088, flexDirection: 'column' }}>
+        <Text style={{ fontSize: 18, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 2 }}>感谢观看</Text>
+        <Text style={{ marginTop: 26, fontSize: 54, fontWeight: 'bold', color: '#0E3F8C' }}>错一次，记住；把教训变成下次的规则</Text>
+        <Text style={{ marginTop: 18, fontSize: 23, lineHeight: 1.5, color: '#4A5568' }}>
+            最便宜可靠的验证信号，不在模型嘴里，在仿真器的结果里
+        </Text>
+        <Box style={{ marginTop: 34, width: 1088, height: 1, background: '#D6DCE5' }} />
+        <Box style={{ marginTop: 26, flexDirection: 'column', gap: 10 }}>
+            <Text style={{ fontSize: 20, lineHeight: 1.5, color: '#1A2230' }}>
+                代码仓库：github.com/rap1eeer/Warehouse_Agent_Sim
+            </Text>
+            <Text style={{ fontSize: 20, lineHeight: 1.5, color: '#1A2230' }}>
+                复现实验：python scripts/reflect_experiment.py
+            </Text>
+        </Box>
+    </Box>
+</Slide>
