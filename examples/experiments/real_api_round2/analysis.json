@@ -1,0 +1,130 @@
+{
+  "metadata": {
+    "complete": true,
+    "protocol": "fixed_step_with_decision_barrier",
+    "seeds": [
+      7,
+      11
+    ],
+    "cases": [
+      "simple",
+      "contention",
+      "stock_loss"
+    ],
+    "max_api_requests": 80,
+    "requests_used": 48,
+    "temperature": 0,
+    "retries": 0,
+    "baseline_order_estimate_s": 90,
+    "public_summary": true,
+    "private_data_included": false,
+    "requested_model": "deepseek-chat",
+    "description": "真实API实验的脱敏数值汇总；非原始证据包"
+  },
+  "groups": [
+    {
+      "case": "simple",
+      "variant": "rule",
+      "n": 2,
+      "full_success_rate": 1.0,
+      "delivery_ratio": 1.0,
+      "sim_seconds": 33.85,
+      "wall_seconds": 0.0395,
+      "tokens": 0,
+      "estimate_mae_s": 56.15
+    },
+    {
+      "case": "simple",
+      "variant": "llm_no_memory",
+      "n": 2,
+      "full_success_rate": 1.0,
+      "delivery_ratio": 1.0,
+      "sim_seconds": 33.85,
+      "wall_seconds": 0.6485000000000001,
+      "tokens": 954,
+      "estimate_mae_s": 56.15
+    },
+    {
+      "case": "simple",
+      "variant": "llm_memory",
+      "n": 2,
+      "full_success_rate": 1.0,
+      "delivery_ratio": 1.0,
+      "sim_seconds": 33.85,
+      "wall_seconds": 0.6565000000000001,
+      "tokens": 954,
+      "estimate_mae_s": 0.0
+    },
+    {
+      "case": "contention",
+      "variant": "rule",
+      "n": 2,
+      "full_success_rate": 1.0,
+      "delivery_ratio": 1.0,
+      "sim_seconds": 148.625,
+      "wall_seconds": 0.25,
+      "tokens": 0,
+      "estimate_mae_s": 49.1325
+    },
+    {
+      "case": "contention",
+      "variant": "llm_no_memory",
+      "n": 2,
+      "full_success_rate": 1.0,
+      "delivery_ratio": 1.0,
+      "sim_seconds": 144.08350000000002,
+      "wall_seconds": 6.718500000000001,
+      "tokens": 28986,
+      "estimate_mae_s": 42.44500000000001
+    },
+    {
+      "case": "contention",
+      "variant": "llm_memory",
+      "n": 2,
+      "full_success_rate": 1.0,
+      "delivery_ratio": 1.0,
+      "sim_seconds": 144.08350000000002,
+      "wall_seconds": 6.797,
+      "tokens": 49700,
+      "estimate_mae_s": 21.132500000000004
+    },
+    {
+      "case": "stock_loss",
+      "variant": "rule",
+      "n": 2,
+      "full_success_rate": 0.0,
+      "delivery_ratio": 0.9,
+      "sim_seconds": 59.408500000000004,
+      "wall_seconds": 0.07050000000000001,
+      "tokens": 0,
+      "estimate_mae_s": null
+    },
+    {
+      "case": "stock_loss",
+      "variant": "llm_no_memory",
+      "n": 2,
+      "full_success_rate": 0.0,
+      "delivery_ratio": 0.9,
+      "sim_seconds": 67.775,
+      "wall_seconds": 2.0935,
+      "tokens": 6642,
+      "estimate_mae_s": null
+    },
+    {
+      "case": "stock_loss",
+      "variant": "llm_memory",
+      "n": 2,
+      "full_success_rate": 0.0,
+      "delivery_ratio": 0.9,
+      "sim_seconds": 67.775,
+      "wall_seconds": 2.141,
+      "tokens": 9576,
+      "estimate_mae_s": null
+    }
+  ],
+  "memory_audit": {
+    "history_references": 82,
+    "strategy_references": 28,
+    "violations": []
+  }
+}

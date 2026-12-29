@@ -39,6 +39,7 @@
 
 from __future__ import annotations
 
+from .operations import Receiving, plan_picks, split_order
 import math
 import re
 from typing import Dict, List, Optional, Tuple
@@ -79,6 +80,11 @@ class Orchestrator:
 
     def __init__(self, world: World, agent=None):
         self.w = world
+        self.strict_items = False
+        self.parallel = False
+        self.receiving = Receiving()
+        self.station_units = {st.id: 0 for st in world.stations}
+        self.delivered_by_sku: Dict[str, int] = {}
         self.agent = agent                # 决策顾问（可为 None，此时全走规则）
         self.log: List[dict] = []
         self.orders: List[dict] = []      # 正在执行的订单（每个绑定一个工位）
@@ -112,8 +118,17 @@ class Orchestrator:
         if not text:
             return {"ok": False, "error": "命令为空"}
 
+        # 纯规则模式在工位检查前验证，避免忙碌时把无效命令排进队列。
+        if self.agent is None or not self.agent.enabled:
+            candidate = parse_requirements(text)
+            if not candidate or any(k not in SKU_COLORS for k in candidate) or sum(candidate.values()) > 30:
+                return {'ok': False, 'error': '请输入有效订单：SKU-A到SKU-E，正整数，总量不超过30件'}
+
         res = self._start(text)
         if res.get("ok"):
+            return res
+
+        if not res.get('waiting'):
             return res
 
         self.queue.append(text)
@@ -131,7 +146,7 @@ class Orchestrator:
         note = ""
         if self.agent is not None:
             got = self.agent.understand(text, self.w)
-            if got:
+            if got and (not self.strict_items or got["req"] == parse_requirements(text)):
                 req = got["req"]
                 source = got["source"]
                 priority = got.get("priority", "normal")
@@ -139,11 +154,17 @@ class Orchestrator:
         if not req:
             req = parse_requirements(text)
         if not req:
-            req = {"A": 2, "B": 1}
-            source = "默认需求"
-            priority = "normal"
+            return {'ok': False, 'error': '没有识别到商品数量，请输入：取 2 件 SKU-A'}
+        if any(k not in SKU_COLORS or not isinstance(v, int) or v < 1 for k,v in req.items()):
+            return {'ok': False, 'error': '只支持 SKU-A 到 SKU-E，数量必须为正整数'}
+        if sum(req.values()) > 30:
+            return {'ok': False, 'error': '单次订单总量不能超过30件'}
 
-        tasks = self._plan_tasks(req, sid)
+        stations = [sid]
+        if self.parallel:
+            tasks = plan_picks(self.w, req, stations, self._reserved())
+        else:
+            tasks = self._plan_tasks(req, sid)
         if not tasks:
             self.think("仓库里找不到对应库存，命令无法执行", "warn")
             return {"ok": False, "error": "无可用库存"}
@@ -168,7 +189,10 @@ class Orchestrator:
             "tasks": tasks,
         }
         self.orders.append(order)
-        self.w.station(sid).order_id = oid
+        order["stations"] = stations
+        for lane in self._lanes(order):
+            self.w.station(lane["station"]).order_id = oid
+            self.station_units[lane["station"]] += sum(lane["req"].values())
         self._marks[oid] = self._progress_key(order)
         if self.agent is not None:
             self.agent.bind(order, self.w)
@@ -179,13 +203,9 @@ class Orchestrator:
             self.think(f"大模型备注：{note}", "llm")
         if priority != "normal":
             self.think(f"优先级判定：{priority}（较高权重参与派工竞争）", "llm")
-        self.think(
-            f"订单 {oid} 绑定工位 {sid}：拆成 {len(tasks)} 趟取货，"
-            f"从 {tasks[0]['dist']:.1f}m 到 {tasks[-1]['dist']:.1f}m 不等；"
-            f"需要 {math.ceil(total / BIN_CAPACITY)} 趟出库",
-            "plan",
-        )
-        idle = len([s for s in self.w.shuttles if s.phase in ("idle", "parking")])
+        allocation = "、".join(f"{lane['station']} {sum(lane['req'].values())} 件"
+                               for lane in self._lanes(order))
+        self.think(f"订单 {oid} 分配至 {allocation}，共 {len(tasks)} 趟取货", "plan")
         if len(tasks) > len(self.w.shuttles):
             self.think(
                 f"运力提醒：{len(tasks)} 趟任务只有 {len(self.w.shuttles)} 台车，"
@@ -204,7 +224,7 @@ class Orchestrator:
         for o in self.orders:
             for t in o["tasks"]:
                 sid = t["shuttle"]
-                if sid in ("skip", "drop"):
+                if sid in ("skip", "drop") or t.get("_loaded"):
                     continue
                 if sid is not None:
                     s = self.w.shuttle(sid)
@@ -276,33 +296,67 @@ class Orchestrator:
         三个都不动 = 整条流水线停摆，这时才累加 idle_s（见 tick()）；
         这个指纹同时被用作「修复去重戳」，防止同一个卡点每帧都算一次修复。
         """
+        if "_lanes" in order:
+            return tuple(self._progress_key(lane) for lane in order["_lanes"])
         st = self.w.station(order["station"])
         totes = sum(st.totes.values()) if st else 0
         binit = sum(st.bin_items.values()) if st else 0
         shipped = sum(order.get("shipped", {}).values())
         return (shipped, totes, binit)
 
-    def _pick_station(self) -> Optional[str]:
-        """托底 #11 只挑「干净」的工位：缓存空、料箱空、没有在途货物、没有归属订单。
+    @staticmethod
+    def _lanes(order):
+        return order.get("_lanes") or [order]
 
-        这是跨订单不串料的唯一保证 —— 上一单的余料和在途货一旦落进来，
-        新订单的齐套判断就会永远差几件，订单直接卡死。
+    def _available_stations(self):
+        ids = [st.id for st in self.w.stations if not (st.order_id or st.totes or st.bin_items)
+               and not any(s.job_station == st.id for s in self.w.shuttles)
+               and not any(h.job_station == st.id and h.carrying for h in self.w.humanoids)]
+        if self.parallel:
+            ids.sort(key=self.station_units.get)
+        return ids
 
-        四个排除条件各自防一种脏状态：
-          ① totes/bin_items 非空 → 上一单的余料还压着，拣出去会算到新单头上；
-          ② order_id 非空        → 槽位已被别的订单占着；
-          ③ 有车以该工位为目标    → 在途货马上到，接了新单就会混料；
-          ④ 在执订单数 ≥ 工位数    → 干脆排队，不做「挤一挤」的乐观分配。
-        """
-        if len(self.orders) >= len(self.w.stations):
-            return None
-        for st in self.w.stations:
-            if st.totes or st.bin_items or st.order_id:
+    def _pick_station(self):
+        free = self._available_stations()
+        return free[0] if free else None
+
+    def _prepare_batch(self):
+        """短暂合批。同批两单各用一站，单笔大单再分站并行。"""
+        if not self.parallel or len(self.orders) != 1 or self.queue:
+            return
+        order = self.orders[0]
+        units = sum(order["req"].values())
+        if units <= BIN_CAPACITY or "_lanes" in order or any(t["shuttle"] for t in order["tasks"]):
+            return
+        free = self._available_stations()
+        if not free:
+            return
+        if self.w.time - order["started"] < 0.2:
+            return True
+        stations = [order["station"], free[0]]
+        tasks = plan_picks(self.w, order["req"], stations, {})
+        if not tasks:
+            return
+        order["tasks"] = tasks
+        order["stations"] = stations
+        order["_lanes"] = split_order(order, stations)
+        self.w.station(free[0]).order_id = order["id"]
+        moved = sum(order["_lanes"][1]["req"].values())
+        self.station_units[stations[0]] -= moved
+        self.station_units[stations[1]] += moved
+        self.think(f"{order['id']} 双工位并行 · {stations[0]} {units-moved} 件 · {stations[1]} {moved} 件", "plan")
+
+    def _release(self, order):
+        for lane in self._lanes(order):
+            st = self.w.station(lane["station"])
+            if st is None or st.order_id != order["id"]:
                 continue
-            if any(s.job_station == st.id for s in self.w.shuttles):
-                continue
-            return st.id
-        return None
+            st.order_id = None
+            self._clear_station(st)
+            for h in self.w.humanoids:
+                if h.job_station == st.id and h.phase in ("stand", "to_stand", "to_bin", "pick_bin"):
+                    h.phase = "return"
+                    self.w._go(h, h.home)
 
     # ---------------------------------------------------------------- 每帧
 
@@ -335,20 +389,34 @@ class Orchestrator:
                 self.agent.observe(o, self.w)
 
             if o["elapsed"] > self.ORDER_TIMEOUT:
+                o['_confirmed_cause'] = 'timeout'
                 self._abort(o, "超时")
                 continue
 
-        self._assign_shuttles()
+        # 出入库并发时先为入库保留一辆车，空余运力继续分配。
+        if self.receiving.pending and not any(s.phase in ("to_receive", "receiving", "to_store", "storing")
+                                              for s in self.w.shuttles):
+            self.receiving.dispatch(self, one=True)
+        if not self._prepare_batch():
+            self._assign_shuttles()
+        self.receiving.dispatch(self)
 
         for o in list(self.orders):
             if o["status"] != "running":
                 continue
-            self._dispatch_arm(o)
-            self._dispatch_humanoid(o)
+            for lane in self._lanes(o):
+                if lane["status"] == "running":
+                    self._dispatch_arm(lane)
+                    self._dispatch_humanoid(lane)
             # 托底漏斗（每帧对每个在跑订单走一次）：
             #   _stalled()     → 判「还有没有货能来」，能来就继续等
             #   _try_repair()  → 真卡住了：先问模型归因，再按 retry/replan/degrade/abort 处置
             #   返回 False     → 连降级都没意义（如模型未启用），直接中止并退回工位
+            if "_lanes" in o:
+                active = [lane for lane in o["_lanes"] if lane["status"] == "running"]
+                if active and all(self._stalled(lane) for lane in active):
+                    self._abort(o, "分站拣货缺料，已停止未完成任务")
+                continue
             if self._stalled(o):
                 # 不再直接中止：先让 agent 归因，能救就救
                 if not self._try_repair(o):
@@ -362,6 +430,8 @@ class Orchestrator:
 
         # 有工位空出来就接队列里的下一条
         while self.queue and len(self.orders) < len(self.w.stations):
+            if not self._available_stations():
+                break
             if not self._start(self.queue[0]).get("ok"):
                 break
             self.queue.pop(0)
@@ -422,6 +492,7 @@ class Orchestrator:
             marks[action] = stamp
             self.stats["repaired"] += 1
             order["repairs"] = order.get("repairs", 0) + 1
+            self.agent.memory.note_repair(order['id'], action, verdict['reason'], self.w.time)
 
         self.think(
             f"{order['id']} 停滞 {order.get('idle_s', 0):.0f}s，"
@@ -470,6 +541,8 @@ class Orchestrator:
         与 _abort 的区别只在「记成什么」：partial 是「交了 26/30 件」，
         failed 是「一件没交成」。两者都必须走同一套回滚动作，否则工位会残料。
         """
+        if self.agent is not None:
+            order['_outcome_evidence'] = self.agent.memory.outcome_evidence(order)
         order["status"] = "partial"
         order["reason"] = reason
         cycle = round(self.w.time - order["started"], 2)
@@ -482,10 +555,7 @@ class Orchestrator:
             f"订单 {order['id']} 部分交付：{shipped}/{sum(order['req'].values())} 件，{reason}",
             "warn",
         )
-        st = self.w.station(order["station"])
-        if st is not None:
-            st.order_id = None
-            self._clear_station(st)
+        self._release(order)
         self.orders = [o for o in self.orders if o is not order]
         self.history.append(order)
         self.history = self.history[-6:]
@@ -519,7 +589,9 @@ class Orchestrator:
 
     def _consume_events(self) -> None:
         for ev in self.w.drain_events():
-            if ev["type"] == "tote_arrived":
+            if ev["type"] == "stored":
+                self.receiving.arrive(self, ev)
+            elif ev["type"] == "tote_arrived":
                 items = "、".join(f"SKU-{k}×{v}" for k, v in ev["items"].items())
                 self.think(f"{ev['by']} 抵达工位 {ev['station']}，卸下 {items}", "event")
             elif ev["type"] == "tote_returned":
@@ -556,7 +628,8 @@ class Orchestrator:
           · 降级模式下不再等齐套，货走完就 partial 结单（托底 #6 的收口端）；
           · 只有需求全部满足才置 done，其余一律记「还差几件」继续等。
         """
-        order = next((o for o in self.orders if o.get("station") == station_id), None)
+        station = self.w.station(station_id)
+        order = next((o for o in self.orders if station and station.order_id == o["id"]), None)
         if order is None:
             return
         if not got:
@@ -567,14 +640,23 @@ class Orchestrator:
         shipped = order.setdefault("shipped", {})
         for k, v in got.items():
             shipped[k] = shipped.get(k, 0) + v
+            self.delivered_by_sku[k] = self.delivered_by_sku.get(k, 0) + v
+        lane = next(part for part in self._lanes(order) if part["station"] == station_id)
+        if lane is not order:
+            for k, v in got.items():
+                lane["shipped"][k] = lane["shipped"].get(k, 0) + v
+            if lane["shipped"] == lane["req"]:
+                lane["status"] = "done"
+                self._release(lane)
         self.stats["trips"] += 1
+        order['_delivery_trips'] = order.get('_delivery_trips', 0) + 1
         self.stats["items"] += sum(got.values())
 
-        # 程序记忆（M4）：单趟耗时与产出，供后续估时与漂移检测
-        t0 = order.get("_bin_t")
+        # 单趟耗时先留在当前订单，终态时与历史证据一起持久化。
+        t0 = lane.get("_bin_t")
         if self.agent is not None and t0 is not None:
-            self.agent.on_trip(round(self.w.time - t0, 2), got)
-        order.pop("_bin_t", None)
+            self.agent.on_trip(round(self.w.time - t0, 2), got, order)
+        lane.pop("_bin_t", None)
 
         done = all(shipped.get(k, 0) >= v for k, v in order["req"].items())
         st = self.w.station(station_id)
@@ -611,10 +693,7 @@ class Orchestrator:
             "done",
         )
 
-        st = self.w.station(station_id)
-        if st is not None:
-            st.order_id = None
-            self._clear_station(st)
+        self._release(order)
         self.orders = [o for o in self.orders if o is not order]
         self.history.append(order)
         self.history = self.history[-6:]
@@ -651,17 +730,16 @@ class Orchestrator:
           ① 记终态与原因 —— 先落账，后面的清理动作都以它为前提；
           ② 清工位归属   —— st.order_id=None，槽位立刻回到空闲池；
           ③ 余料退回货架 —— _clear_station()：缓存整批退回最近货架，箱内货随箱处理；
-          ④ 关记忆       —— agent.close()：M1 整条删除 + M2 记一条情景（供下次归因检索）。
+          ④ 关记忆       —— agent.close()：终态写入SQLite，释放短时订单引用。
         任何一步缺失都会留下「退了一半」的中间态：工位占着、料对不上账、下一单接不进来。
         """
+        if self.agent is not None:
+            order['_outcome_evidence'] = self.agent.memory.outcome_evidence(order)
         order["status"] = "failed"
         order["reason"] = reason
         self.stats["failed"] += 1
         self.think(f"订单 {order['id']} 中止：{reason}", "warn")
-        st = self.w.station(order["station"])
-        if st is not None:
-            st.order_id = None
-            self._clear_station(st)
+        self._release(order)
         self.orders = [o for o in self.orders if o is not order]
         self.history.append(order)
         self.history = self.history[-6:]
@@ -702,7 +780,8 @@ class Orchestrator:
 
         # 1) 把所有订单的待派任务摊平
         cands: List[Tuple[dict, object, dict, object]] = []
-        for o in self.orders:
+        lanes = [lane for order in self.orders for lane in self._lanes(order)]
+        for o in lanes:
             if o["status"] != "running":
                 continue
             st = self.w.station(o["station"])
@@ -764,6 +843,11 @@ class Orchestrator:
                 gap = self._fills_gap(o, st, t)
                 # 代价 = 空驶距离；不补工位缺口的趟 +40m（托底 #9，避免全去拉已经够数的 SKU）
                 cost = d + (0.0 if gap else 40.0)
+                if self.parallel:
+                    # 兼顾载货路程和已分配的拣选量，先给缺料工位补货。
+                    backlog = sum(st.totes.values()) + sum(sum(v.job_qty.values())
+                              for v in self.w.shuttles if v.job_station == st.id)
+                    cost += t["dist"] + 2 * backlog
                 # 订单权重（模型给的 0.5–2.0 × 优先级 0.85/1.25）作为除数：越小越靠前
                 w = weights.get(o["id"], 1.0) * prio.get(o.get("priority", "normal"), 1.0)
                 if abs(w - 1.0) > 1e-6:
@@ -784,6 +868,7 @@ class Orchestrator:
             bay = st.free_bay()
             if bay is None:
                 return False
+            s.pick_task = t
             s.job_rack = rack.id
             s.job_station = st.id
             s.job_bay = bay
@@ -807,11 +892,11 @@ class Orchestrator:
         #     实测过的故障：两单并行时后开工工位空转 27s，加这条后归零。
         #     注意 committed 只看「非空闲相位」，正在回程的车也算已占用，
         #     否则会给同一单重复保底、另一单还是没车。
-        for o in self.orders:
+        for o in lanes:
             if o["status"] != "running" or len(used_s) >= len(idle):
                 continue
             committed = any(
-                s.job_order == o["id"] and s.phase not in ("idle", "parking")
+                s.job_order == o["id"] and s.job_station == o["station"] and s.phase not in ("idle", "parking")
                 for s in self.w.shuttles
             )
             if committed:
@@ -967,7 +1052,8 @@ class Orchestrator:
                 self.think(f"{o['id']} 箱已备齐，{h.id} 就地取箱直接出库", "dispatch")
             return
 
-        idle = [h for h in self.w.humanoids if h.phase == "idle"]
+        idle = [h for h in self.w.humanoids if h.phase == "idle"
+                or (self.parallel and h.phase == "return")]
         if not idle:
             return
         near = min(idle, key=lambda x: math.hypot(x.x - st.bin_pos[0], x.y - st.bin_pos[1]))
@@ -982,7 +1068,7 @@ class Orchestrator:
                 f"{o['id']} 订单箱已装 {total} 件，派 {near.id} 送 {self.w.dock['label']}",
                 "dispatch",
             )
-        elif self._incoming(o, st):
+        elif st.totes or any(s.job_station == st.id for s in self.w.shuttles):
             # 货还在路上 → 先把机器人调到工位旁待命，到了就抓箱，省一个来回
             near.job_station = st.id
             near.phase = "to_stand"
@@ -998,11 +1084,14 @@ class Orchestrator:
 
         def brief(o: dict) -> dict:
             d = {k: v for k, v in o.items() if k != "tasks" and not k.startswith("_")}
+            d["allocation"] = {lane["station"]: sum(lane["req"].values()) for lane in self._lanes(o)}
             d["pending"] = sum(1 for t in o["tasks"] if t["shuttle"] is None)
             d["trips_total"] = len(o["tasks"])
             return d
 
         return {
+            "receiving": self.receiving.snapshot(),
+            "station_units": dict(self.station_units),
             "orders": [brief(o) for o in self.orders],
             "history": [brief(o) for o in self.history[-2:]],
             "log": self.log[-40:],

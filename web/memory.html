@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三级记忆观察台 · 仓库调度</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#172b40;font:14px/1.6 system-ui,'Microsoft YaHei',sans-serif}
+main{max-width:1380px;margin:auto;padding:28px}h1{margin:0;font-size:27px}h2{font-size:18px;margin:0 0 10px}p{margin:6px 0 14px}.muted{color:#597084}
+header{display:flex;justify-content:space-between;gap:18px;align-items:center}a{color:#146e99}button,input{font:inherit;border:1px solid #ccd9e2;border-radius:7px;padding:8px 12px}button{cursor:pointer;background:white;color:#174866}button:hover{background:#e5f5fa}input{flex:1;min-width:160px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid #dbe4eb;border-radius:12px;padding:19px;margin-bottom:16px;min-width:0}.value{font-size:32px;color:#087f8c;font-weight:650}.pill{font-size:12px;background:#e9f5f6;color:#17676e;border-radius:5px;padding:3px 7px}
+pre{margin:8px 0 0;background:#f3f6f8;padding:12px;border-radius:7px;max-height:360px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:12px/1.6 Consolas,monospace}details{margin:8px 0}summary{cursor:pointer;word-break:break-word}#flow{max-height:230px;overflow:auto}.event{border-bottom:1px solid #edf1f4;padding:7px 0;font-size:13px}.path{overflow-wrap:anywhere;font:12px/1.7 Consolas,monospace}.flowline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}.flowline span{background:#eaf3fa;padding:6px 10px;border-radius:7px}#status{color:#16715c}.error{color:#a32d2d!important}.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:850px){.grid,.split{grid-template-columns:1fr}header{display:block}main{padding:16px}}
+</style></head>
+<body><main>
+<header><div><h1>三级记忆观察台</h1><p class="muted">看清一笔订单怎样成为历史，以及哪些历史真正进入本次模型请求。</p></div><div><a href="/" target="_blank" rel="noopener">打开仓库动画 ↗</a> · <a href="/experiments">真实API实验</a></div></header>
+<div class="card"><div id="status">正在连接…</div><div id="identity" class="path"></div>
+<div class="actions"><input id="command" value="取 2 件 SKU-A 和 1 件 SKU-B 送到出库口" aria-label="订单命令"><button id="submit">下发订单</button><button id="warp">快进30秒</button><button id="reset">重开仿真，保留历史</button></div>
+<p class="muted">快进仅适合无模型演示；接入模型时请等待真实请求完成。重开会把未完成订单记为 interrupted，不继续原任务。</p>
+<div class="flowline"><span>当前订单 / RAM</span> → <span>终态摘要 / SQLite</span> → <span>归纳与独立验证</span> → <span>经验版本 / SQLite</span> → <span>按需加入模型上下文</span></div></div>
+<div class="grid">
+<section class="card"><h2>短时记忆 <span class="pill">Python RAM</span></h2><div id="shortCount" class="value">0</div><p>正在执行的订单。坐标和库存仍以仿真世界为准。</p><div id="shortData"></div></section>
+<section class="card"><h2>长时记忆 <span class="pill">SQLite</span></h2><div id="longCount" class="value">0</div><p>订单结果与版本化事实。刷新、重开、正常重启后保留。</p><div id="longData"></div></section>
+<section class="card"><h2>超长期记忆 <span class="pill">SQLite · 经验版本</span></h2><div id="ultraCount" class="value">0</div><p>本版实现相同订单的耗时经验：前三单拟合，后续至少两单验证。只有 validated 参与检索。</p><div id="ultraData"></div></section>
+</div>
+<div class="split"><section class="card"><h2>数据流转事件</h2><div id="flow"></div></section>
+<section class="card"><h2>本次上下文与检索来源</h2><p class="muted">preview 是本地预览；queued_for_llm 是已提交队列；synchronous_llm_call 是同步调用输入。入队不保证建议被采纳。</p><div id="contexts"></div></section></div>
+<section class="card"><h2>观察说明</h2><p>1. 下发简单单，短时区出现订单。2. 等待完成或快进，短时释放、历史增加。3. 重开后再下相同单，展开上下文看历史编号。4. 相同配置、相同需求的成功单满3笔出现候选，后续至少2笔检验误差，符合条件才显示已验证经验。</p><p>数据库不保存每一帧，也没有保存API Key。详细字段、证据与验证误差都可展开。候选或过期配置的经验不会进入模型输入。</p><a href="/api/memory" target="_blank" rel="noopener">查看完整 JSON 接口 ↗</a></section>
+</main><script src="/memory.js"></script></body></html>

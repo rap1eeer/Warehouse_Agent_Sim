@@ -1,0 +1,4 @@
+﻿seed,case,variant,parse_correct,full_success,delivery_ratio,delivered_items,requested_items,sim_seconds,wall_seconds,done,failed,partial,repairs,api_attempts,api_successful,api_failures,input_tokens,output_tokens,total_tokens,cache_hits,returned_model,rank_used,fault_used,stale_suggestions
+11,contention,rule,True,True,1.0,33,33,133.35,33.344,2,0,0,0,0,0,0,0,0,0,0,,0,0,0
+11,contention,llm_no_memory,True,True,1.0,33,33,158.017,40.984,2,0,0,0,7,7,0,11742,406,12148,0,deepseek-flash,4,0,0
+11,contention,llm_memory,True,True,1.0,33,33,158.017,41.125,2,0,0,0,7,7,0,20377,415,20792,0,deepseek-flash,4,0,0

@@ -3,18 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>仓库调度 Agent · 2D 仿真</title>
+<title>仓库调度 Agent · 工具与权限</title>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/console.css">
+<link rel="stylesheet" href="/orders.css">
 </head>
 <body>
-<div class="app">
+<header class="top">
+  <strong class="wordmark"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6 12 2l9 4v11l-9 5-9-5ZM3 6l9 5 9-5M12 11v11M7 4l9 5"/></svg>仓库调度</strong>
+  <nav id="tabs" aria-label="功能切换">
+    <button data-tab="live" class="chosen">仿真现场</button>
+    <button data-tab="inventory">库存统计</button>
+    <button data-tab="tools">工具注册</button>
+    <button data-tab="roles">权限管理</button>
+    <button data-tab="call">参数校验</button>
+    <button data-tab="tests">攻击测试</button>
+    <button data-tab="logs">安全日志</button>
+    <button data-tab="stats">防护统计</button>
+  </nav>
+  <button id="identity" class="who" title="切换当前身份">普通用户 · 切换</button>
+</header>
+<div class="app" id="warehouse">
 
+  <div class="floor">
   <main class="stage">
     <canvas id="scene"></canvas>
     <div class="hud">
       <div class="clock" id="clock">T+00:00.0</div>
       <div class="legend">
-        <span><i class="dot" style="background:#185FA5"></i>穿梭车</span>
+        <span><i class="dot" style="background:#185FA5"></i>穿梭车</span><span><i class="dot" style="background:#ce791d"></i>入库车</span>
         <span><i class="dot" style="background:#5F5E5A"></i>机械臂</span>
         <span><i class="dot" style="background:#0F6E56"></i>人形机器人</span>
         <span><i class="dot" style="background:#CFC9BA"></i>货架</span>
@@ -23,25 +40,63 @@
     </div>
     <div class="error" id="err"></div>
   </main>
-
+    <div class="floorbar">
+      <div class="controls">
+        <button id="pause" class="ctl">暂停</button>
+        <div class="speeds">
+          <button class="spd on" data-speed="1">1×</button>
+          <button class="spd" data-speed="2">2×</button>
+          <button class="spd" data-speed="4">4×</button>
+        </div>
+      </div>
+      <div id="stationStrip"></div>
+    </div>
+  </div>
   <aside class="panel">
-    <div class="brand">
-      <div class="logo"></div>
-      <div>
-        <h1>仓库调度 Agent</h1>
-        <p id="sub">AGV ×3 · 机械臂 ×2 · 人形机器人 ×2</p>
+    <div id="orderSlot">
+      <div id="desk">
+        <div id="deskTabs" aria-label="作业面板">
+          <button data-desk="ship" aria-pressed="true">出库下单</button>
+          <button data-desk="receive" aria-pressed="false">入库补货</button>
+          <button data-desk="detail" aria-pressed="false">调度详情</button>
+        </div>
+      <section class="composer" id="composer">
+        <div class="order-heading">
+          <h2 id="formTitle">新建出库单</h2>
+          <div class="order-switch" aria-label="下单方式">
+            <button type="button" data-mode="pick" aria-pressed="true">选品</button>
+            <button type="button" data-mode="text" aria-pressed="false">文字</button>
+          </div>
+        </div>
+        <div class="access"><span id="accessLine">正在核对出库权限…</span><button id="accessBtn">切换身份</button></div>
+        <div id="presets" class="quick"></div>
+        <p id="receiveHint" hidden>穿梭车从收货口取货，完成上架后增加可用库存。</p>
+        <div id="picker">
+          <div class="item-head"><span>商品</span><button id="seeStock">可下单 ↗</button><span>数量（件）</span></div>
+          <div id="skuList"></div>
+        </div>
+        <div id="textEntry" hidden>
+          <label for="cmd">输入出库指令</label>
+          <textarea id="cmd" rows="3" maxlength="256" placeholder="取 2 件 SKU-A 和 1 件 SKU-B"></textarea>
+          <p>支持 SKU-A 至 E。按回车提交，Shift + 回车换行。</p>
+        </div>
+        <div id="orderInfo" role="status" hidden></div>
+        <div class="order-review"><span id="selectedSummary"></span><button id="clearOrder">清空</button></div>
+        <div id="capacity"><i></i></div>
+        <button id="send">提交出库单</button>
+      </section>
       </div>
     </div>
-
     <section class="card" id="orderCard">
-      <div class="card-head"><span>作业订单</span><span class="tag" id="orderTag">空闲</span></div>
+      <div class="card-head"><span>现场进度</span><span class="tag" id="orderTag">空闲</span></div>
       <div class="order-body" id="orderBody">
         <p class="empty">等待命令……</p>
       </div>
     </section>
 
+    <div id="dispatchInfo" hidden>
     <section class="card">
-      <div class="card-head"><span>现场要素</span><span class="muted" id="fleetStat"></span></div>
+      <div class="card-head"><span>设备分工</span><span class="muted" id="fleetStat"></span></div>
       <div class="fleet" id="fleet"></div>
     </section>
 
@@ -56,23 +111,77 @@
       <div class="log" id="log"></div>
     </section>
 
-    <section class="composer">
-      <div class="input-row">
-        <input id="cmd" autocomplete="off" placeholder="下令，例如：取 2 件 SKU-A 和 1 件 SKU-B 送到出库口">
-        <button id="send">下发</button>
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1>仓库调度 Agent</h1>
+        <a href="/memory" target="_blank" rel="noopener" style="font-size:12px;color:#185FA5">打开三级记忆观察台 ↗</a>
+        <a href="/experiments" target="_blank" rel="noopener" style="font-size:12px;color:#185FA5">查看真实API实验 ↗</a>
+        <p id="sub">AGV ×3 · 机械臂 ×2 · 人形机器人 ×2</p>
       </div>
-      <div class="presets" id="presets"></div>
-      <div class="controls">
-        <button id="pause" class="ctl">暂停</button>
-        <div class="speeds">
-          <button class="spd on" data-speed="1">1×</button>
-          <button class="spd" data-speed="2">2×</button>
-          <button class="spd" data-speed="4">4×</button>
+    </div>
+    </div>
+  </aside>
+</div>
+<main id="inventoryPage" hidden>
+  <div class="stock-layout">
+    <section class="stock-main">
+      <div class="stock-head"><div><h1>库存统计</h1><span id="stockTime"></span></div>
+        <div><button id="refreshStock">刷新库存</button><button id="seeLive">返回现场 ↗</button></div>
+      </div>
+      <div id="stockGate" class="stock-box"><h2>调度员库存看板</h2>
+        <p id="gateMessage">解锁调度员后，可查看各商品的可下单量、流转进度和货架分布。</p>
+        <button id="stockAuth">解锁调度员</button>
+      </div>
+      <div id="stockDetail" hidden>
+        <div id="stockTotals"></div>
+        <div class="stock-box">
+          <div class="stock-title"><h2>商品明细</h2><span id="stockWarning"></span></div>
+          <div class="stock-scroll"><table>
+            <thead><tr><th>商品</th><th>可下单</th><th>在架</th><th>预留</th><th>排队</th><th>出库中</th><th>已出库</th><th>待上架</th><th>已入库</th><th id="addLabel">加单</th></tr></thead>
+            <tbody id="stockRows"></tbody>
+          </table></div>
+          <p class="stock-note">单位为件。可下单 = 在架 − 执行中订单的在架预留 − 排队需求。待上架的商品还不能下单。已入库和已出库按本次仿真累计。</p>
+          <button id="jumpOrder">查看出库清单 ↓</button>
+        </div>
+        <div class="stock-box">
+          <div class="stock-title"><h2>货架分布</h2><select id="rackSku" aria-label="选择货架商品"></select></div>
+          <div id="rackList"></div>
+          <p id="rackNote" class="stock-note"></p>
         </div>
       </div>
     </section>
-  </aside>
-</div>
+    <aside id="stockSlot"></aside>
+  </div>
+</main>
+<main id="console" hidden></main>
+<dialog id="manager" class="safe">
+  <form id="login">
+    <h2>切换身份</h2>
+    <p>普通用户只能调用已授权的查询工具。调度员可以管理工具、分配权限和提交出入库单。</p>
+    <label>调度员管理码<input id="passcode" type="password" autocomplete="off" required placeholder="请输入课堂演示密码"></label>
+    <p class="warning" id="authError" role="alert"></p>
+    <div class="actions"><button type="button" data-close>取消</button><button class="primary">解锁调度员</button></div>
+  </form>
+  <div id="logout" hidden>
+    <h2>当前身份为调度员</h2><p>切换后会清除本页的管理码。下次使用调度员身份需要重新输入。</p>
+    <div class="actions"><button data-close>取消</button><button class="primary" id="lock">切换为普通用户</button></div>
+  </div>
+</dialog>
+<dialog id="register" class="safe">
+  <form id="registerForm">
+    <h2>注册查询工具</h2>
+    <p>选择已审核的查询功能，注册后即可在「参数校验」中调用。</p>
+    <label>功能模板<select id="template"></select></label>
+    <label>工具名称<input id="toolName" required maxlength="48" placeholder="例如 stock.total"></label>
+    <p>可使用小写字母、数字和下划线，以点分段。新工具默认只对调度员开放。</p>
+    <p class="warning" id="regError" role="alert"></p>
+    <div class="actions"><button type="button" data-close>取消</button><button class="primary">确认注册</button></div>
+  </form>
+</dialog>
+<div id="feedback" hidden role="status"></div>
+<script src="/orders.js"></script>
+<script src="/console.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

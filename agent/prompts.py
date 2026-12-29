@@ -43,6 +43,7 @@ def parse_messages(view: dict) -> List[dict]:
         "可用 SKU": skus,
         "当前总库存": view["sku_inventory"],
         "命令": view["command"],
+        "记忆上下文": view.get("memory_context", {}),
         "提示": "单次命令总件数上限 30",
     }
     return [

@@ -8,7 +8,7 @@
 所以这里的约定是：
   · 提交是「非阻塞」的：ask_* 只往队列里放一条，立刻返回
   · 结果是「带键的」：只有键（订单集合 / 候选任务集合）没变才被采纳，
-    世界变了就丢弃 —— 防止用过期建议指挥当前状态（这是对 M0 的尊重）
+    世界变了就丢弃 —— 防止用过期建议指挥当前状态
   · 一切输出都要过**校验**：模型说 A 就是 A，越界的字段直接丢掉，
     不合法就退回规则路径，绝不让非法指令进执行层
 
@@ -58,6 +58,8 @@ class Advisor:
         self._seen: Dict[str, float] = {}
         self._lock = threading.Lock()
         self._stop = threading.Event()
+        self._idle = threading.Event()
+        self._idle.set()
         self.stats = {
             "rank_proposed": 0, "rank_used": 0, "fault_proposed": 0, "fault_used": 0,
             "parse_ok": 0, "parse_rejected": 0, "invalid": 0, "dropped_stale": 0,
@@ -67,6 +69,10 @@ class Advisor:
 
     def stop(self) -> None:
         self._stop.set()
+
+    def wait_idle(self, timeout: float = 30.0) -> bool:
+        """实验的显式决策屏障；生产仿真不调用，不改变原有异步执行。"""
+        return self._idle.wait(timeout)
 
     # ------------------------------------------------------------------ 队列
 
@@ -85,6 +91,8 @@ class Advisor:
                 self._inflight.pop(kind, None)
                 if data is not None:
                     self._results[kind] = {"key": key, "data": data, "t": time.time()}
+                if not self._inflight:
+                    self._idle.set()
 
     def _submit(self, kind: str, key: str, messages: List[dict], cooldown: float) -> bool:
         """【节流】提交一次异步请求，返回是否真的入队。
@@ -102,12 +110,15 @@ class Advisor:
                 return False
             self._seen[kind] = now
             self._inflight[kind] = key
+            self._idle.clear()
         try:
             self._q.put_nowait({"kind": kind, "key": key, "messages": messages})
             return True
         except queue.Full:
             with self._lock:
                 self._inflight.pop(kind, None)
+                if not self._inflight:
+                    self._idle.set()
             return False
 
     def _take(self, kind: str, key: str) -> Optional[dict]:

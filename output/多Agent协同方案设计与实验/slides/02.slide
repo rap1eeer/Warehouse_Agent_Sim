@@ -1,0 +1,31 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', padding: '60px 60px 60px 60px', position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+
+    <Box style={{ width: '100%', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>目录 / CONTENTS</Text>
+        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>汇报提纲</Text>
+        <Box style={{ marginTop: 12, width: '100%', height: 1, background: '#D6DCE5' }} />
+    </Box>
+
+    <Box style={{ marginTop: 24, width: '100%', flexDirection: 'column' }}>
+        {[
+            { no: '01', title: '问题：单 Agent 的边界在哪里', desc: '角色冲突、上下文过载与并行需求三处结构性毛病；多 Agent 的收益与代价；拆分的三条判断准则', range: 'P3 – P6' },
+            { no: '02', title: '方案与协议：角色、仲裁、消息与终止', desc: '接单 / 调度 / 诊断三个模型角色加一个规则仲裁器；调度与诊断的冲突如何裁决；结构化信封与四道终止闸门', range: 'P7 – P11' },
+            { no: '03', title: '实验与结论：四臂对照与判断', desc: '单 Agent、多调两次、有分工无协作、完整协作四组控制变量；真实 API 实测数据；四个讨论题的答案与边界', range: 'P12 – P15' },
+        ].map((it, i) => (
+            <Box style={{ flexDirection: 'row', alignItems: 'center', paddingTop: 22, paddingBottom: 22, borderBottom: i < 2 ? '1px solid #E5E7EB' : 'none' }}>
+                <Text style={{ width: 92, fontSize: 44, fontWeight: 'bold', color: '#1E4FA8' }}>{it.no}</Text>
+                <Box style={{ flex: 1, flexDirection: 'column', gap: 8 }}>
+                    <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#0E3F8C' }}>{it.title}</Text>
+                    <Text style={{ fontSize: 18, lineHeight: 1.5, color: '#4A5568' }}>{it.desc}</Text>
+                </Box>
+                <Text style={{ width: 110, textAlign: 'right', fontSize: 18, color: '#5B6B7F' }}>{it.range}</Text>
+            </Box>
+        ))}
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#5B6B7F' }}>多要素仓库调度智能体 · 多 Agent 协同方案</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>02 / 16</Text>
+    </Box>
+</Slide>

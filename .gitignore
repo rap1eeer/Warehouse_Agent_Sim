@@ -1,6 +1,7 @@
 # ── 本地密钥与运行产物，绝不入版本库 ──────────────────────────────
 .env
 .env.*
+!.env.example
 server.log
 shot.png
 
@@ -23,3 +24,8 @@ Thumbs.db
 # ── 过程产物 ──────────────────────────────────────────────────────
 # output/ 下的设计文档（md / html / docx）按约定一并入库，不在此排除
 .workbuddy/
+data/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm

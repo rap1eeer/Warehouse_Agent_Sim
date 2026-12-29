@@ -5,8 +5,9 @@
     └───────────────┬──────────────────┘
                     ▼
     ┌────────── 记忆 MemoryStack ───────┐
-    │  M0 帧差 / M1 订单上下文           │
-    │  M2 历史结局 / M3 世界事实 / M4 统计│
+    │  短时：当前订单与最近观察 / RAM     │
+    │  长时：事实与历史 / SQLite        │
+    │  超长期：经独立样本验证的耗时经验   │
     └───────────────┬──────────────────┘
                     ▼
     ┌────────── 决策 Advisor（大模型）──┐
@@ -22,7 +23,7 @@
 三条铁律（答辩时可以直接讲）：
   1. **模型提议，规则验证**：模型输出必须过白名单与值域校验，越界即丢弃
   2. **决策异步，执行不等**：模型慢不阻塞仿真，未到达的建议不采纳
-  3. **建议带键，过期作废**：候选集合变了，旧建议立即失效（M0 的用途之一）
+  3. **建议带键，过期作废**：候选集合变了，旧建议立即失效
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ from .advisor import Advisor
 from .llm import LLMClient
 from .memory import MemoryStack
 from .orchestrator import Orchestrator
+from .team import Team
 
 
 class WarehouseAgent:
@@ -48,14 +50,22 @@ class WarehouseAgent:
     #: 两次派工咨询之间的最小间隔：派工权重不需要毫秒级新鲜度，3s 足够
     RANK_GAP = 3.0
 
-    def __init__(self, world: World, llm: Optional[LLMClient] = None):
+    def __init__(self, world: World, llm: Optional[LLMClient] = None, db_path=None,
+                 memory_enabled=True, team_mode: bool = False):
         self.world = world
         self.llm = llm
-        self.memory = MemoryStack()
-        self.advisor: Optional[Advisor] = (
-            Advisor(llm, list(SKUS)) if (llm is not None and llm.enabled) else None
-        )
+        self.memory = MemoryStack(world, db_path, memory_enabled)
+        # 先建 Orch，再把「决策内核」挂上去：advisor 可以是单 Agent（Advisor），
+        # 也可以是多 Agent 协同层（Team）—— 两者接口相同，执行层无感知。
         self.orch = Orchestrator(world, self)
+        self.team: Optional[Team] = None
+        self.advisor: Optional[Advisor] = None
+        if llm is not None and llm.enabled:
+            if team_mode:
+                self.team = Team(self, llm)
+                self.advisor = self.team          # duck typing：同一套 parse/rank/fault 接口
+            else:
+                self.advisor = Advisor(llm, list(SKUS))
         self._last_rank = -999.0
         self._last_fault: Dict[str, float] = {}
         self._votes: Dict[str, Dict[str, int]] = {}
@@ -68,7 +78,7 @@ class WarehouseAgent:
         return self.advisor is not None
 
     def frame(self, world: World, orch) -> None:
-        """每帧一次：M0 瞬时观测（只留两帧）。"""
+        """短时记忆每帧一次，只留最近两帧，不写数据库。"""
         self.memory.observe(world, orch)
 
     # ------------------------------------------------------------------ D1 解析
@@ -78,6 +88,7 @@ class WarehouseAgent:
         if self.advisor is None:
             return None
         view = perceive.command_view(world, text)
+        view['memory_context'] = self.memory.context('parse', delivery='synchronous_llm_call')
         got = self.advisor.parse(view)
         if not got:
             self.orch.think("大模型解析失败，改用规则解析", "warn") if self.orch else None
@@ -111,25 +122,29 @@ class WarehouseAgent:
         idle = order.get("idle_s", 0.0)
         if idle < self.FAULT_IDLE:
             return
+        if not self.orch._stalled(order):
+            # 运输/拣货/送箱可能超过10秒，阶段未变不等于卡住。
+            # 只在执行器确认没有继续交付路径时咨询D3，避免付费诊断正常作业。
+            return
         if world.time - self._last_fault.get(order["id"], -999.0) < self.FAULT_GAP:
             return
         self._last_fault[order["id"]] = world.time
         view = perceive.fault_view(world, self.orch, order)
-        self.advisor.suggest_fault(
-            view, self.memory.similar_failures(order["req"]), order["id"], cooldown=0.0
-        )
+        view['memory_context'] = self.memory.context('fault', order, delivery='prepared')
+        queued = self.advisor.suggest_fault(view, [], order['id'], cooldown=0.0)
+        self.memory.mark_delivery(1, 'queued_for_llm' if queued else 'not_queued')
 
-    def on_trip(self, seconds: float, items: Dict[str, int]) -> None:
-        self.memory.observe_trip(seconds, items)
+    def on_trip(self, seconds: float, items: Dict[str, int], order=None) -> None:
+        if order is not None:
+            order.setdefault('_trip_samples', []).append({'seconds': seconds, 'items': dict(items)})
 
     def close(self, order: dict, world: World) -> None:
-        status = order.get("status")
-        if status == "done" and not order.get("reason"):
-            self.memory.observe_cycle(order.get("elapsed", 0.0))
         self.memory.record_episode(order)
         self.memory.drop(order["id"])
         self._last_fault.pop(order["id"], None)
         self._votes.pop(order["id"], None)
+        if self.team is not None:
+            self.team.on_close(order["id"])
 
     # ------------------------------------------------------------------ D2 派工
 
@@ -146,8 +161,7 @@ class WarehouseAgent:
             return None                       # 任务比车少，不存在取舍
 
         view = perceive.dispatch_view(orch.w, orch, meta)
-        view.update(self.memory.context_for_dispatch())
-        # M3 语义记忆：库存事实表（指纹变了才重建），给模型一个"还有多少货"的全景
+        # 实时库存从World读取，稳定知识和经验才从数据库读取。
         view["inventory_total"] = self.memory.facts(orch.w)["sku_total"]
 
         got = self.advisor.take_rank(view)
@@ -159,13 +173,17 @@ class WarehouseAgent:
                     "weights": got["weights"],
                     "defer": got["defer"],
                     "reason": got["reason"],
+                    "role": "dispatcher" if self.team is not None else "single",
+                    "conflicts": got.get("conflicts", []),
                 }
             )
             return got
 
         if orch.w.time - self._last_rank >= self.RANK_GAP:
             self._last_rank = orch.w.time
-            self.advisor.suggest_rank(view, cooldown=0.0)
+            view['memory_context'] = [self.memory.context('rank', o, delivery='prepared') for o in orch.orders[:2]]
+            queued = self.advisor.suggest_rank(view, cooldown=0.0)
+            self.memory.mark_delivery(len(view['memory_context']), 'queued_for_llm' if queued else 'not_queued')
         return None
 
     # ------------------------------------------------------------------ D3 归因
@@ -182,17 +200,13 @@ class WarehouseAgent:
         view = perceive.fault_view(orch.w, orch, order)
         got = self.advisor.take_fault(view, order["id"])
         if got is None:
-            self.advisor.suggest_fault(
-                view,
-                self.memory.similar_failures(order["req"]),
-                order["id"],
-                cooldown=0.0,
-            )
+            # observe()负责每6秒节流提交，避免这里每一帧反复检索数据库。
             return None
 
         cause = got["cause"]
-        votes = self._votes.setdefault(order["id"], {})
-        votes[cause] = votes.get(cause, 0) + 1
+        previous = self._votes.get(order['id'], {})
+        votes = {cause: previous.get(cause, 0) + 1}
+        self._votes[order['id']] = votes  # 原因变了就断开连续计数
 
         # 托底闸门（对应 Orchestrator._try_repair 的 4 档）：
         # 「中止」是唯一不可逆的动作，所以加双保险 —— 置信度 <0.85 且同一原因
@@ -204,7 +218,7 @@ class WarehouseAgent:
             action = got["action"]
             reason = got["reason"]
 
-        self.memory.note_repair(order["id"], action, reason, orch.w.time)
+        order['_diagnosis'] = dict(got)  # 模型猜测，不能冒充已经确认的原因
         self.decisions.append(
             {
                 "t": round(orch.w.time, 2),
@@ -214,6 +228,8 @@ class WarehouseAgent:
                 "action": action,
                 "confidence": got["confidence"],
                 "reason": reason,
+                "role": "diagnostician" if self.team is not None else "single",
+                "conflicts": got.get("conflicts", []),
             }
         )
         return {
@@ -222,6 +238,15 @@ class WarehouseAgent:
             "confidence": got["confidence"],
             "reason": reason,
         }
+
+    def shutdown(self, reason='程序正常退出'):
+        for order in list(self.orch.orders):
+            order.update(status='interrupted', reason=reason,
+                         elapsed=round(self.world.time-order['started'], 2))
+            self.close(order, self.world)
+        if self.advisor is not None:
+            self.advisor.stop()
+        self.memory.close()
 
     # ------------------------------------------------------------------ 信息
 
@@ -232,9 +257,12 @@ class WarehouseAgent:
             "memory": self.memory.summary(),
             "decisions": self.decisions[-6:],
             "decision_count": len(self.decisions),
+            "team_mode": self.team is not None,
         }
         if self.llm is not None:
             data["llm"] = self.llm.info()
         if self.advisor is not None:
             data["advisor"] = self.advisor.info()
+        if self.team is not None:
+            data["team"] = self.team.info()
         return data

@@ -1,0 +1,116 @@
+<Slide style={{ width: 1280, height: 720, background: '#F7F9FC', padding: '60px 60px 60px 60px', position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+
+    <Box style={{ width: '100%', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>01 问题</Text>
+        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>多 Agent 提升质量，但不降低成本</Text>
+        <Box style={{ marginTop: 12, width: '100%', height: 1, background: '#D6DCE5' }} />
+    </Box>
+
+    <Box style={{ marginTop: 18, flex: 1, flexDirection: 'row', alignItems: 'stretch', gap: 14 }}>
+        <Box style={{ flex: 1, flexDirection: 'column', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6, paddingTop: 14, paddingBottom: 12, paddingLeft: 22, paddingRight: 22 }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <FAIcon name='check-circle' style={{ fill: '#1E4FA8', width: 26, height: 26 }} />
+                <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>收益：协作换来的四件事</Text>
+            </Box>
+            <Box style={{ marginTop: 14, flexDirection: 'column', gap: 10 }}>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+                    <Box style={{ width: 26, height: 26, marginTop: 3, borderRadius: 4, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center' }}>
+                        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>01</Text>
+                    </Box>
+                    <Text style={{ flex: 1, fontSize: 19, lineHeight: 1.5, color: '#1A2230' }}>
+                        <span style={{ fontWeight: 'bold', color: '#0E3F8C' }}>约束可保留：</span>诊断的保护名单能约束调度建议，单 Agent 只能输出一个结果，做不到互相制约
+                    </Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+                    <Box style={{ width: 26, height: 26, marginTop: 3, borderRadius: 4, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center' }}>
+                        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>02</Text>
+                    </Box>
+                    <Text style={{ flex: 1, fontSize: 19, lineHeight: 1.5, color: '#1A2230' }}>
+                        <span style={{ fontWeight: 'bold', color: '#0E3F8C' }}>并行不阻塞：</span>D2 与 D3 各自独立线程与队列，慢诊断不再堵住派工通路
+                    </Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+                    <Box style={{ width: 26, height: 26, marginTop: 3, borderRadius: 4, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center' }}>
+                        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>03</Text>
+                    </Box>
+                    <Text style={{ flex: 1, fontSize: 19, lineHeight: 1.5, color: '#1A2230' }}>
+                        <span style={{ fontWeight: 'bold', color: '#0E3F8C' }}>上下文变窄：</span>每个角色只拿与自身决策相关的视图，关键约束不易被淹没
+                    </Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+                    <Box style={{ width: 26, height: 26, marginTop: 3, borderRadius: 4, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center' }}>
+                        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>04</Text>
+                    </Box>
+                    <Text style={{ flex: 1, fontSize: 19, lineHeight: 1.5, color: '#1A2230' }}>
+                        <span style={{ fontWeight: 'bold', color: '#0E3F8C' }}>过程可审计：</span>建议带发送者、主题、轮次与置信度，可回放、可单测
+                    </Text>
+                </Box>
+            </Box>
+            <Box style={{ marginTop: 16, background: '#F0F5FC', paddingTop: 10, paddingBottom: 10, paddingLeft: 14, paddingRight: 14 }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1E4FA8' }}>1 处冲突被正确裁决，#002 不再被延后</Text>
+            </Box>
+        </Box>
+
+        <Box style={{ width: 44, alignItems: 'center', justifyContent: 'center' }}>
+            <Box style={{ width: 40, height: 40, borderRadius: 20, background: '#1E4FA8', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFFFFF' }}>VS</Text>
+            </Box>
+        </Box>
+
+        <Box style={{ flex: 1, flexDirection: 'column', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6, paddingTop: 14, paddingBottom: 12, paddingLeft: 22, paddingRight: 22 }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <FAIcon name='exclamation-circle' style={{ fill: '#D9534F', width: 26, height: 26 }} />
+                <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>代价：必须支付的四个环节</Text>
+            </Box>
+            <Box style={{ marginTop: 14, flexDirection: 'column', gap: 10 }}>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+                    <Box style={{ width: 26, height: 26, marginTop: 3, borderRadius: 4, background: '#F0F5FC', alignItems: 'center', justifyContent: 'center' }}>
+                        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>01</Text>
+                    </Box>
+                    <Text style={{ flex: 1, fontSize: 19, lineHeight: 1.5, color: '#1A2230' }}>
+                        <span style={{ fontWeight: 'bold', color: '#0E3F8C' }}>协调有成本：</span>消息信封、黑板、仲裁轮次都要编码与维护，agent/team.py 约 560 行
+                    </Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+                    <Box style={{ width: 26, height: 26, marginTop: 3, borderRadius: 4, background: '#F0F5FC', alignItems: 'center', justifyContent: 'center' }}>
+                        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>02</Text>
+                    </Box>
+                    <Text style={{ flex: 1, fontSize: 19, lineHeight: 1.5, color: '#1A2230' }}>
+                        <span style={{ fontWeight: 'bold', color: '#0E3F8C' }}>调用成本不降：</span>完整协作比单 Agent 多 163 个 token（+8.8%），远低于多调两次的 3696
+                    </Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+                    <Box style={{ width: 26, height: 26, marginTop: 3, borderRadius: 4, background: '#F0F5FC', alignItems: 'center', justifyContent: 'center' }}>
+                        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>03</Text>
+                    </Box>
+                    <Text style={{ flex: 1, fontSize: 19, lineHeight: 1.5, color: '#1A2230' }}>
+                        <span style={{ fontWeight: 'bold', color: '#0E3F8C' }}>复杂度上升：</span>冲突、预算、TTL 都要有终止条件，少一条就可能反复提议与否决
+                    </Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+                    <Box style={{ width: 26, height: 26, marginTop: 3, borderRadius: 4, background: '#F0F5FC', alignItems: 'center', justifyContent: 'center' }}>
+                        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>04</Text>
+                    </Box>
+                    <Text style={{ flex: 1, fontSize: 19, lineHeight: 1.5, color: '#1A2230' }}>
+                        <span style={{ fontWeight: 'bold', color: '#0E3F8C' }}>收益依赖场景：</span>只有存在结构性冲突（调度 vs 诊断）时，角色拆分才有回报
+                    </Text>
+                </Box>
+            </Box>
+            <Box style={{ marginTop: 16, background: '#F0F5FC', paddingTop: 10, paddingBottom: 10, paddingLeft: 14, paddingRight: 14 }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#1E4FA8' }}>2024 vs 1861 token：多 8.8%，换 1 次正确裁决</Text>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ marginTop: 12, background: '#E8EFF8', borderRadius: 6, paddingTop: 12, paddingBottom: 12, paddingLeft: 22, paddingRight: 22 }}>
+        <Text style={{ fontSize: 19, lineHeight: 1.4, color: '#0E3F8C' }}>
+            判断：收益在约束保留、并行与可审计；代价是协调复杂度与略高的调用成本；有相互制约的目标时才划算。
+        </Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#5B6B7F' }}>多要素仓库调度智能体 · 多 Agent 协同方案</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>05 / 16</Text>
+    </Box>
+</Slide>

@@ -1,0 +1,65 @@
+<Slide style={{ width: 1280, height: 720, background: '#F7F9FC', padding: '60px 60px 60px 60px', position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+
+    <Box style={{ width: '100%', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>02 方案与协议</Text>
+        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>终止条件：四道闸门，任一触发即退回规则</Text>
+        <Box style={{ marginTop: 12, width: '100%', height: 1, background: '#D6DCE5' }} />
+    </Box>
+
+    <Table
+        style={{ marginTop: 16, width: '100%', height: 372 }}
+        defaultTextStyle={{ fontSize: 17, color: '#1A2230', lineHeight: 1.35 }}
+        defaultParagraphStyle={{ textAlign: 'left' }}
+        defaultCellStyle={{ border: { bottom: { width: 1, color: '#E5E7EB' } }, paddingLeft: 12, paddingRight: 12, paddingTop: 6, paddingBottom: 6 }}
+        cells={[
+            [
+                { text: '闸门', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+                { text: '参数', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+                { text: '触发后的行为', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+                { text: '防的是什么', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#0E3F8C' } } },
+            ],
+            [
+                { text: '异步结果 TTL', textStyle: { bold: true, color: '#0E3F8C' } },
+                'result_ttl = 6.0 仿真秒',
+                '超时结果作废，计入 dropped_expired',
+                '回复到达时场景已变，旧建议有害',
+            ],
+            [
+                { text: '冲突轮次上限', textStyle: { bold: true, color: '#0E3F8C' }, cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: 'max_rounds = 2', cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '回退保守规则：权重全 1.0、清空 defer', cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '反复 propose / challenge 的死循环', cellStyle: { background: { color: '#F7F9FC' } } },
+            ],
+            [
+                { text: '模型调用预算', textStyle: { bold: true, color: '#0E3F8C' } },
+                'max_calls = 150',
+                '广播 budget 消息，之后所有角色静默回退规则',
+                '异常场景下调用失控、成本无上限',
+            ],
+            [
+                { text: '空闲屏障', textStyle: { bold: true, color: '#0E3F8C' }, cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: 'wait_idle()', cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '仅实验用：等异步队列清空再读结果', cellStyle: { background: { color: '#F7F9FC' } } },
+                { text: '读数早于结果返回，测量失真', cellStyle: { background: { color: '#F7F9FC' } } },
+            ],
+            [
+                { text: '订单级硬超时（原有）', textStyle: { bold: true, color: '#1E4FA8' }, cellStyle: { background: { color: '#F0F5FC' } } },
+                { text: '300 仿真秒 / 修复超过 3 次', cellStyle: { background: { color: '#F0F5FC' } } },
+                { text: '由 Orchestrator._try_repair 止损', cellStyle: { background: { color: '#F0F5FC' } } },
+                { text: '单笔订单无限重试；不在协同层重复实现', cellStyle: { background: { color: '#F0F5FC' } } },
+            ],
+        ]}
+    />
+
+    <Box style={{ marginTop: 14, background: '#0E3F8C', borderRadius: 6, paddingTop: 12, paddingBottom: 12, paddingLeft: 22, paddingRight: 22 }}>
+        <Text style={{ fontSize: 19, lineHeight: 1.4, color: '#FFFFFF' }}>
+            四道闸门对应四类风险：过期、死循环、成本、测量失真；触发后系统退回可验证的规则，仿真主循环从不等待模型。
+        </Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#5B6B7F' }}>多要素仓库调度智能体 · 多 Agent 协同方案</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>11 / 16</Text>
+    </Box>
+</Slide>

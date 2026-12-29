@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "complete": true,
+    "protocol": "paced",
+    "simulation_speed": 4.0,
+    "seeds": [
+      11
+    ],
+    "cases": [
+      "contention"
+    ],
+    "max_api_requests": 20,
+    "requests_used": 14,
+    "temperature": 0,
+    "retries": 0,
+    "baseline_order_estimate_s": 90,
+    "public_summary": true,
+    "private_data_included": false,
+    "requested_model": "deepseek-chat",
+    "description": "真实API实验的脱敏数值汇总；非原始证据包"
+  },
+  "groups": [
+    {
+      "case": "contention",
+      "variant": "rule",
+      "n": 1,
+      "full_success_rate": 1.0,
+      "delivery_ratio": 1.0,
+      "sim_seconds": 133.35,
+      "wall_seconds": 33.344,
+      "tokens": 0,
+      "estimate_mae_s": 41.2
+    },
+    {
+      "case": "contention",
+      "variant": "llm_no_memory",
+      "n": 1,
+      "full_success_rate": 1.0,
+      "delivery_ratio": 1.0,
+      "sim_seconds": 158.017,
+      "wall_seconds": 40.984,
+      "tokens": 12148,
+      "estimate_mae_s": 51.185
+    },
+    {
+      "case": "contention",
+      "variant": "llm_memory",
+      "n": 1,
+      "full_success_rate": 1.0,
+      "delivery_ratio": 1.0,
+      "sim_seconds": 158.017,
+      "wall_seconds": 41.125,
+      "tokens": 20792,
+      "estimate_mae_s": 14.685000000000016
+    }
+  ],
+  "memory_audit": {
+    "history_references": 30,
+    "strategy_references": 10,
+    "violations": []
+  }
+}

@@ -34,6 +34,7 @@ function roundRect(x, y, w, h, r) {
 
 function resize() {
   const box = canvas.parentElement.getBoundingClientRect();
+  if (box.width <= 36 || box.height <= 36) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.round(box.width * dpr);
   canvas.height = Math.round(box.height * dpr);
@@ -237,7 +238,7 @@ function drawShuttle(s) {
 
   // 车体
   roundRect(-body / 2, -wide / 2, body, wide, M(0.22));
-  ctx.fillStyle = '#185FA5';
+  ctx.fillStyle = s.job_order?.startsWith('IN-')?'#ce791d':'#185FA5';
   ctx.fill();
   ctx.strokeStyle = '#0C447C';
   ctx.lineWidth = Math.max(1, M(0.04));
@@ -436,11 +437,19 @@ function blend(now) {
 }
 
 function frame(now) {
+  if (document.getElementById('warehouse').hidden) {requestAnimationFrame(frame); return;}
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawFloor();
   if (snapB) {
     window.__colors = snapB.colors || {};
     drawDock(snapB.dock);
+    if(snapB.receiving_port){
+      const [x,y]=snapB.receiving_port;
+      roundRect(X(x-3),Y(y-1.25),M(6),M(2.5),M(.42));
+      ctx.fillStyle='#ffefd6';ctx.fill();ctx.strokeStyle='#c27b1a';ctx.stroke();
+      ctx.fillStyle='#965316';ctx.font='600 '+Math.max(9,M(.65))+'px system-ui';
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('收货口',X(x),Y(y));
+    }
     drawRacks(snapB);
     drawStations(snapB);
 
@@ -461,7 +470,7 @@ const PHASE = {
   idle: '待命', to_rack: '前往货架', loading: '装载货箱', to_station: '送往工位', unloading: '卸载货箱',
   to_bin: '去取订单箱', pick_bin: '取订单箱', to_dock: '送往出库口', deliver: '交接出库', return: '返回待命',
   to_stand: '前往工位待命', stand: '工位待命',
-  picking: '拣选中',
+  picking: '拣选中', parking:'回停靠点', to_receive:'前往收货口', receiving:'接收入库', to_store:'运往货架', storing:'上架中',
 };
 
 function el(tag, cls, html) {
@@ -471,76 +480,57 @@ function el(tag, cls, html) {
   return d;
 }
 
+function safeText(value) {
+  const node = document.createElement('span');
+  node.textContent = value;
+  return node.innerHTML;
+}
+
 function renderPanel(s) {
+  document.getElementById('pause').textContent = s.paused ? '继续' : '暂停';
+  document.querySelectorAll('.spd').forEach(b => b.classList.toggle('on', Number(b.dataset.speed) === s.speed));
   // ---- 订单（两个工位可并行，所以可能同时有两单）
   const tag = document.getElementById('orderTag');
   const body = document.getElementById('orderBody');
-  const colors = s.colors || {};
-  const active = (s.orders || []).filter(o => o.status === 'running');
-  const recent = (s.history || []).slice(-1);
-  const shown = active.length ? active : recent;
-
-  tag.textContent = active.length ? `${active.length} 单执行中` : (s.queued ? `排队 ${s.queued}` : '空闲');
-  tag.className = 'tag' + (active.length ? '' : ' ghost');
-
-  if (!shown.length) {
-    body.innerHTML = s.queued
-      ? `<p class="empty">${s.queued} 条命令在排队，等工位腾空……</p>`
-      : '<p class="empty">等待命令……</p>';
-  } else {
-    body.innerHTML = shown.map(o => {
-      const st = (s.stations || []).find(x => x.id === o.station) || {};
-      let need = 0;
-      for (const k in o.req) need += o.req[k];
-      const shipped = o.shipped || {};
-      let got = 0;
-      for (const k in shipped) got += shipped[k];
-      for (const k in o.req) got += (st.bin_items && st.bin_items[k]) || 0;
-      for (const h of (s.humanoids || [])) {
-        if (h.carrying && h.job_station === o.station) {
-          for (const k in h.carrying) got += h.carrying[k] || 0;
-        }
-      }
-      const done = o.status === 'done';
-      const partial = o.status === 'partial';
-      const closed = done || partial || o.status === 'failed';
-      if (done) got = need;
-      const picked = Math.min(need, got);
-      const pct = need ? Math.min(100, (picked / need) * 100) : 0;
-      const chips = Object.keys(o.req).map(k =>
-        `<span class="req" style="background:${colors[k] || '#888'}">SKU-${k} ×${o.req[k]}</span>`
-      ).join('');
-      const tagTxt = done ? '已完成' : partial ? '部分交付' : o.status === 'failed' ? '异常' : '执行中';
-      const tagCls = done ? ' done' : partial ? ' partial' : '';
-      const prio = o.priority === 'urgent' ? '<span class="prio">优先</span>'
-        : o.priority === 'low' ? '<span class="prio low">低</span>' : '';
-      const binTotal = Object.values(st.bin_items || {}).reduce((a, b) => a + b, 0);
-      const cap = s.bin_capacity || 6;
-      const trips = o.trips_total || Math.ceil(need / cap);
-      return `
-        <div class="ord${closed ? ' dim' : ''}">
-          <div class="ordhd">
-            <span class="oid">${o.id}</span>
-            <span class="sta">${o.station || ''}</span>
-            ${prio}
-            <span class="tag${tagCls}">${tagTxt}</span>
-          </div>
-          <p class="cmd">${o.text}</p>
-          <div class="reqs">${chips}</div>
-          <div class="bar"><i style="width:${pct}%"></i></div>
-          <div class="meta"><span>${picked}/${need} 件</span><span>${(o.elapsed || 0).toFixed(1)} s</span></div>
-          <div class="meta sub"><span>待派 ${o.pending || 0} 趟 · 共 ${trips} 趟</span><span>箱 ${binTotal}/${cap}</span></div>
-          ${o.reason ? `<div class="meta sub"><span>${o.reason}</span></div>` : ''}
-        </div>`;
-    }).join('');
-  }
-
+  const colors=s.colors||{};
+  const outbound=s.orders||[], inbound=s.receiving||[];
+  const waiting=inbound.filter(o=>o.status==='running');
+  const running=[...outbound,...waiting];
+  const recent=[...(s.history||[]),...inbound.filter(o=>o.status==='done')]
+      .sort((a,b)=>(b.started+b.elapsed)-(a.started+a.elapsed)).slice(0,2);
+  const shown=running.length?running:recent;
+  const sum=items=>Object.values(items||{}).reduce((a,b)=>a+b,0);
+  tag.textContent=(running.length?`${running.length} 单执行中`:recent.length?'最近完成':'空闲')+(s.queued?` · 排队 ${s.queued}`:'');
+  body.innerHTML=shown.map(o=>{
+    const incoming=!!o.stored;
+    const count=sum(o.req||o.items),done=sum(o.stored||o.shipped);
+    const action=incoming?'入库':'出库';
+    const progress=100*done/count;
+    const text=Object.entries(o.req||o.items).map(([k,n])=>
+      `<span><i class="sku-dot sku-${k}"></i>${k} × ${n}</span>`).join('');
+    const elapsed=o.status==='running'?s.time-o.started:o.elapsed;
+    const labels={running:incoming?'上架中':'执行中',done:'已完成',partial:'部分交付',failed:'已中止'};
+    const assignments=Object.entries(incoming?o.racks:o.allocation||{}).map(([id,n])=>id+' · '+n+' 件');
+    const where=assignments.join('　') || (incoming?'收货口待上架':o.station);
+    return `<div class="job-row ${incoming?'incoming':''}">
+      <div><b>${action} ${o.id}</b><span>${labels[o.status]} · ${Math.max(0,elapsed||0).toFixed(1)} s</span></div>
+      <div class="job-list">${text}</div>
+      <div class="bar"><i style="width:${progress}%"></i></div>
+      <div><span>${where}</span><b>${incoming?'已上架':'已交付'} ${done}/${count}</b></div>
+      ${o.reason?`<p>${safeText(o.reason)}</p>`:''}</div>`;
+  }).join('')||'<p class="empty">暂无任务，提交后可在这里查看进度。</p>';
+  document.getElementById('stationStrip').innerHTML=s.stations.map(st=>{
+    const arm=s.arms.find(a=>a.station===st.id);
+    const stage=arm?.phase==='picking'?'拣选中':sum(st.bin_items)?'装箱中':
+      s.humanoids.some(h=>h.job_station===st.id&&h.carrying)?'送货中':'等料中';
+    return `<div class="${st.order?'working':''}"><b>${st.id}</b> ${st.order?st.order+' '+stage:'空闲'}<small>累计分配 ${s.station_units?.[st.id]||0} 件</small></div>`;
+  }).join('');
   // ---- 要素
   const fleet = document.getElementById('fleet');
   const rows = [];
-  for (const sh of s.shuttles) rows.push(['AGV', sh.id, sh.state, PHASE[sh.phase] || sh.phase]);
-  for (const a of s.arms) rows.push(['ARM', a.id, a.phase === 'picking' ? 'working' : 'idle', a.phase === 'picking' ? '拣选中' : '待命']);
-  for (const h of s.humanoids) rows.push(['HR', h.id, h.state, PHASE[h.phase] || h.phase]);
+  for (const sh of s.shuttles) rows.push(['AGV', sh.id, sh.state, (PHASE[sh.phase] || sh.phase)+(sh.job_rack?' · '+sh.job_rack:'')]);
+  for (const a of s.arms) rows.push(['ARM', a.id, a.phase === 'picking' ? 'working' : 'idle', a.station+' · '+(a.phase === 'picking' ? '拣选中' : '待命')]);
+  for (const h of s.humanoids) rows.push(['HR', h.id, h.state, (PHASE[h.phase] || h.phase)+(h.job_station?' · '+h.job_station:'')]);
 
   fleet.innerHTML = rows.map(([kind, id, state, txt]) =>
     `<div class="fi"><i class="led ${state}"></i><span class="nm">${id}</span><span class="st">${txt}</span></div>`
@@ -565,7 +555,7 @@ function renderPanel(s) {
   if (key !== lastLogKey) {
     lastLogKey = key;
     logEl.innerHTML = logs.slice(-24).map(l =>
-      `<div class="li k-${l.kind}"><time>${l.t.toFixed(1)}</time><b>${l.text}</b></div>`
+      `<div class="li k-${l.kind}"><time>${l.t.toFixed(1)}</time><b>${safeText(l.text)}</b></div>`
     ).join('');
     logEl.scrollTop = logEl.scrollHeight;
   }
@@ -602,7 +592,7 @@ function renderAgent(s) {
     [ag.decision_count || 0, '模型决策'],
     [tok >= 1000 ? (tok / 1000).toFixed(1) + 'k' : tok, 'token'],
     [(llm.calls || 0), adv.invalid ? `${llm.calls}（弃 ${adv.invalid}）` : '模型调用'],
-    [mem.m2_episodes || 0, '情景记忆'],
+    [mem.long_episodes || 0, '数据库历史'],
   ];
   statsEl.innerHTML = cells.map(([v, k]) => `<div><b>${v}</b><span>${k}</span></div>`).join('');
 
@@ -626,7 +616,7 @@ async function poll() {
     const s = await fetch('/api/state').then(r => r.json());
     snapA = snapB; tA = tB;
     snapB = s; tB = performance.now();
-    renderPanel(s);
+    if (!document.getElementById('warehouse').hidden) renderPanel(s);
     document.getElementById('err').style.display = 'none';
   } catch (e) {
     const err = document.getElementById('err');
@@ -635,44 +625,12 @@ async function poll() {
   }
 }
 
-async function sendCommand(text) {
-  if (!text.trim()) return;
-  snapA = null;
-  await fetch('/api/command', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text }),
-  });
-  document.getElementById('cmd').value = '';
-  poll();
-}
-
 function boot() {
   resize();
   new ResizeObserver(resize).observe(canvas.parentElement);
 
-  const PRESETS = [
-    '取 2 件 SKU-A 和 1 件 SKU-B 送到出库口',
-    '取 5 件 SKU-A、5 件 SKU-B、4 件 SKU-C、3 件 SKU-D、3 件 SKU-E 送到出库口',
-    '取 4 件 SKU-A、3 件 SKU-B、4 件 SKU-C、2 件 SKU-D 送到出库口',
-  ];
-  const presetEl = document.getElementById('presets');
-  const LABELS = ['简单单', '复杂单（8 个货架）', '中等单'];
-  PRESETS.forEach((p, i) => {
-    const b = el('button', '', LABELS[i] || `示例 ${i + 1}`);
-    b.onclick = () => sendCommand(p);
-    b.title = p;
-    presetEl.appendChild(b);
-  });
-
-  document.getElementById('send').onclick = () => sendCommand(document.getElementById('cmd').value);
-  document.getElementById('cmd').addEventListener('keydown', e => {
-    if (e.key === 'Enter') sendCommand(e.target.value);
-  });
-
-  let paused = false;
   document.getElementById('pause').onclick = async () => {
-    paused = !paused;
+    const paused = !snapB?.paused;
     document.getElementById('pause').textContent = paused ? '继续' : '暂停';
     await fetch('/api/control', {
       method: 'POST',
@@ -698,7 +656,7 @@ function boot() {
   setInterval(poll, 60);
 
   if (location.search.includes('auto')) {
-    setTimeout(() => sendCommand(PRESETS[0]), 700);
+    document.querySelector('#presets button').click();
   }
 }
 

@@ -20,6 +20,7 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass, field
+from collections import deque
 from typing import Any, Dict, List, Optional
 
 from .config import llm_config
@@ -27,7 +28,8 @@ from .config import llm_config
 
 @dataclass
 class LLMStats:
-    calls: int = 0            # 真正打到网络的次数
+    attempts: int = 0         # 实际HTTP尝试，含失败/重试；缓存命中不计入
+    calls: int = 0            # 成功的响应次数；含失败的尝试总数见attempts
     cache_hits: int = 0
     failures: int = 0
     scoreboard: int = 0       # 请求次数（含缓存）
@@ -110,6 +112,10 @@ class LLMClient:
         self._cache: Dict[str, str] = {}
         self._order: List[str] = []
         self._lock = threading.Lock()
+        self.request_log = deque(maxlen=200)
+
+    def before_request(self, tag: str) -> None:
+        """实验可覆盖此钩子限制真实HTTP次数；正常运行不设额外限制。"""
 
     # ------------------------------------------------------------------ 元信息
 
@@ -160,7 +166,18 @@ class LLMClient:
 
         last_err = ""
         for attempt in range(self.retries + 1):
+            try:
+                self.before_request(tag)
+            except LLMError as e:
+                with self._lock:
+                    self.stats.failures += 1
+                    self.stats.last_error = str(e)
+                raise
             t0 = time.monotonic()
+            with self._lock:
+                self.stats.attempts += 1
+            trace = {"tag": tag, "attempt": attempt + 1, "requested_model": self.model,
+                     "messages": messages, "max_tokens": max_tokens}
             try:
                 req = urllib.request.Request(
                     f"{self.base}/chat/completions", data=body, headers=headers, method="POST"
@@ -179,6 +196,9 @@ class LLMClient:
                     self.stats.last_model = str(data.get("model") or self.model)
                     if use_cache:
                         self._remember(key, content)
+                    trace.update(ok=True, returned_model=self.stats.last_model, response=content,
+                                 usage=dict(usage), latency_s=round(dt, 4))
+                    self.request_log.append(trace)
                 return content
 
             except urllib.error.HTTPError as e:
@@ -190,6 +210,10 @@ class LLMClient:
             except (KeyError, IndexError, json.JSONDecodeError) as e:
                 last_err = f"响应格式异常: {e}"
                 retryable = False
+
+            with self._lock:
+                trace.update(ok=False, error=last_err, latency_s=round(time.monotonic()-t0, 4))
+                self.request_log.append(trace)
 
             if not retryable or attempt >= self.retries:
                 break

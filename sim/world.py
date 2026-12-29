@@ -113,6 +113,7 @@ class Shuttle:
     job_bay: int = 0
     job_qty: Dict[str, int] = field(default_factory=dict)
     job_order: Optional[str] = None
+    pick_task: Optional[dict] = None
     home: Point = (13.0, 6.0)
     label: str = ""
 
@@ -162,6 +163,7 @@ class World:
         self.shuttles: List[Shuttle] = []
         self.humanoids: List[Humanoid] = []
         self.dock = {"id": "D1", "x": 1.0, "y": 15.0, "w": 6.0, "h": 6.0, "label": "出库口"}
+        self.receiving_port = (4.0, 12.5)
         self._build(seed)
 
     # ------------------------------------------------------------------ 构建
@@ -308,7 +310,28 @@ class World:
             self._step_arm(a, dt)
 
     def _step_shuttle(self, s: Shuttle, dt: float) -> None:
-        if s.phase == "to_rack":
+        if s.phase == "to_receive":
+            if self._advance(s, dt):
+                s.phase, s.timer = "receiving", LOAD_TIME
+        elif s.phase == "receiving":
+            s.timer -= dt
+            if s.timer <= 0:
+                s.phase = "to_store"
+                s.load = dict(s.job_qty)
+                self._go(s, self.rack(s.job_rack).port)
+        elif s.phase == "to_store":
+            if self._advance(s, dt):
+                s.phase, s.timer = "storing", UNLOAD_TIME
+        elif s.phase == "storing":
+            s.timer -= dt
+            if s.timer <= 0:
+                rack = self.rack(s.job_rack)
+                for sku, n in s.load.items():
+                    rack.stock[sku] = rack.stock.get(sku, 0) + n
+                self.events.append(dict(type="stored", rack=rack.id, order=s.job_order,
+                                        by=s.id, items=dict(s.load)))
+                self._reset_shuttle(s)
+        elif s.phase == "to_rack":
             if self._advance(s, dt):
                 s.phase = "loading"
                 s.timer = LOAD_TIME
@@ -321,6 +344,8 @@ class World:
                     self._reset_shuttle(s)
                     return
                 s.load = dict(s.job_qty)
+                if s.pick_task is not None:
+                    s.pick_task["_loaded"] = True
                 for sku, n in s.job_qty.items():
                     rack.stock[sku] = max(0, rack.stock.get(sku, 0) - n)
                 s.phase = "to_station"
@@ -366,6 +391,7 @@ class World:
         s.job_station = None
         s.job_qty = {}
         s.job_order = None
+        s.pick_task = None
         s.phase = "idle"
         s.timer = 0.0
         s.path = []
@@ -454,9 +480,9 @@ class World:
 
     def snapshot(self) -> dict:
         def mover_state(e) -> str:
-            if e.phase in ("to_rack", "to_station", "to_bin", "to_dock", "return", "parking", "to_stand"):
+            if e.phase in ("to_rack", "to_station", "to_bin", "to_dock", "return", "parking", "to_stand", "to_receive", "to_store"):
                 return "moving"
-            if e.phase in ("loading", "unloading", "pick_bin", "deliver"):
+            if e.phase in ("loading", "unloading", "pick_bin", "deliver", "receiving", "storing"):
                 return "working"
             return "idle"
 
@@ -465,6 +491,7 @@ class World:
             "world": {"w": WORLD_W, "h": WORLD_H},
             "bin_capacity": BIN_CAPACITY,
             "dock": dict(self.dock),
+            "receiving_port": self.receiving_port,
             "racks": [
                 {
                     "id": r.id,
@@ -506,6 +533,9 @@ class World:
                     "x": round(s.x, 3), "y": round(s.y, 3),
                     "heading": round(s.heading, 3),
                     "phase": s.phase,
+                    "job_station": s.job_station,
+                    "job_rack": s.job_rack,
+                    "job_order": s.job_order,
                     "state": mover_state(s),
                     "load": dict(s.load) if s.load else None,
                     "path": [list(p) for p in s.path],

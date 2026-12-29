@@ -1,0 +1,94 @@
+<Slide style={{ width: 1280, height: 720, background: '#F7F9FC', padding: '60px 60px 60px 60px', position: 'relative', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+
+    <Box style={{ width: '100%', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>02 方案与协议</Text>
+        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>谁和谁冲突：调度 vs 诊断，以及裁决规则</Text>
+        <Box style={{ marginTop: 12, width: '100%', height: 1, background: '#D6DCE5' }} />
+    </Box>
+
+    <Box style={{ marginTop: 12, background: '#F0F5FC', borderRadius: 6, paddingTop: 10, paddingBottom: 10, paddingLeft: 18, paddingRight: 18 }}>
+        <Text style={{ fontSize: 18, lineHeight: 1.4, color: '#1A2230' }}>
+            场景 S1：两单争一台空闲车——<span style={{ fontWeight: 'bold', color: '#0E3F8C' }}>#001</span> 接近完成，<span style={{ fontWeight: 'bold', color: '#0E3F8C' }}>#002</span> 等车超时；库存足够，两单都能交付。
+        </Text>
+    </Box>
+
+    <Box style={{ marginTop: 14, flexDirection: 'row', alignItems: 'stretch', height: 156 }}>
+        <Box style={{ flex: 1, flexDirection: 'column', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6, paddingTop: 14, paddingBottom: 12, paddingLeft: 18, paddingRight: 18 }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#0E3F8C' }}>调度 Agent 的提议</Text>
+                <Box style={{ paddingLeft: 10, paddingRight: 10, paddingTop: 3, paddingBottom: 3, background: '#E8EFF8', borderRadius: 12 }}>
+                    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>目标：全局吞吐</Text>
+                </Box>
+            </Box>
+            <Text style={{ marginTop: 8, fontSize: 17, lineHeight: 1.45, color: '#1A2230' }}>
+                保 #001 先完成；把 #002 的候选任务 T5 放进 defer，并把 #002 权重压到 0.6。理由：单位时间内完成订单数最大。
+            </Text>
+            <Text style={{ marginTop: 8, fontSize: 16, color: '#1E4FA8', fontWeight: 'bold' }}>输出：defer = ['T5']，权重 0.6</Text>
+        </Box>
+
+        <Box style={{ width: 44, alignItems: 'center', justifyContent: 'center' }}>
+            <Box style={{ width: 38, height: 38, borderRadius: 19, background: '#D9534F', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#FFFFFF' }}>冲突</Text>
+            </Box>
+        </Box>
+
+        <Box style={{ flex: 1, flexDirection: 'column', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6, paddingTop: 14, paddingBottom: 12, paddingLeft: 18, paddingRight: 18 }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#0E3F8C' }}>诊断 Agent 的结论</Text>
+                <Box style={{ paddingLeft: 10, paddingRight: 10, paddingTop: 3, paddingBottom: 3, background: '#E8EFF8', borderRadius: 12 }}>
+                    <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>目标：单笔完整交付</Text>
+                </Box>
+            </Box>
+            <Text style={{ marginTop: 8, fontSize: 17, lineHeight: 1.45, color: '#1A2230' }}>
+                #002 只是长时间排不到车（被饿死），库存与路径正常，replan 换一台车即可救回；中止或降级会白丢一单。
+            </Text>
+            <Text style={{ marginTop: 8, fontSize: 16, color: '#1E4FA8', fontWeight: 'bold' }}>输出：action = replan，可救</Text>
+        </Box>
+    </Box>
+
+    <Box style={{ marginTop: 14, flexDirection: 'row', alignItems: 'stretch', gap: 6 }}>
+        <Box style={{ flex: 1, flexDirection: 'column', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6, paddingTop: 10, paddingBottom: 10, paddingLeft: 12, paddingRight: 12 }}>
+            <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#1E4FA8' }}>1. 诊断定因</Text>
+            <Text style={{ marginTop: 6, fontSize: 16, lineHeight: 1.4, color: '#1A2230' }}>判 replan 可救，#002 进入保护名单 25 仿真秒</Text>
+        </Box>
+        <Box style={{ width: 22, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>→</Text>
+        </Box>
+        <Box style={{ flex: 1, flexDirection: 'column', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6, paddingTop: 10, paddingBottom: 10, paddingLeft: 12, paddingRight: 12 }}>
+            <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#1E4FA8' }}>2. 调度提议</Text>
+            <Text style={{ marginTop: 6, fontSize: 16, lineHeight: 1.4, color: '#1A2230' }}>下一轮仍把 #002 放进 defer，权重压到 0.6</Text>
+        </Box>
+        <Box style={{ width: 22, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>→</Text>
+        </Box>
+        <Box style={{ flex: 1, flexDirection: 'column', background: '#E8EFF8', border: '1px solid #3D7BD9', borderRadius: 6, paddingTop: 10, paddingBottom: 10, paddingLeft: 12, paddingRight: 12 }}>
+            <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#0E3F8C' }}>3. 仲裁器覆盖</Text>
+            <Text style={{ marginTop: 6, fontSize: 16, lineHeight: 1.4, color: '#0E3F8C' }}>受保护订单不得 defer、权重不得低于 1.0，直接改回</Text>
+        </Box>
+        <Box style={{ width: 22, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>→</Text>
+        </Box>
+        <Box style={{ flex: 1, flexDirection: 'column', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6, paddingTop: 10, paddingBottom: 10, paddingLeft: 12, paddingRight: 12 }}>
+            <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#1E4FA8' }}>4. 写入黑板</Text>
+            <Text style={{ marginTop: 6, fontSize: 16, lineHeight: 1.4, color: '#1A2230' }}>challenge 质询调度，verdict 记录裁决，均可回放</Text>
+        </Box>
+        <Box style={{ width: 22, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8' }}>→</Text>
+        </Box>
+        <Box style={{ flex: 1, flexDirection: 'column', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6, paddingTop: 10, paddingBottom: 10, paddingLeft: 12, paddingRight: 12 }}>
+            <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#1E4FA8' }}>5. 下一轮生效</Text>
+            <Text style={{ marginTop: 6, fontSize: 16, lineHeight: 1.4, color: '#1A2230' }}>调度读到 challenge，#002 以权重 1.0 重新参与排序</Text>
+        </Box>
+    </Box>
+
+    <Box style={{ marginTop: 14, background: '#0E3F8C', borderRadius: 6, paddingTop: 12, paddingBottom: 12, paddingLeft: 22, paddingRight: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 20, lineHeight: 1.4, color: '#FFFFFF', fontWeight: 'bold' }}>裁决优先级：安全 &gt; 完整交付 &gt; 吞吐</Text>
+        <Text style={{ fontSize: 16, lineHeight: 1.4, color: '#D6E4FA' }}>反向同理：诊断可救时若调度正延后该单，诊断发 challenge 要求恢复权重</Text>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#5B6B7F' }}>多要素仓库调度智能体 · 多 Agent 协同方案</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>09 / 16</Text>
+    </Box>
+</Slide>
