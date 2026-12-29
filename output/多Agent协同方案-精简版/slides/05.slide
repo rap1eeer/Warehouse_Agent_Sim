@@ -2,51 +2,90 @@
     <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
 
     <Box style={{ width: '100%', flexDirection: 'column' }}>
-        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>04 冲突怎么解决</Text>
-        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>一个真实例子：调度要延后，诊断说不行</Text>
-        <Box style={{ marginTop: 12, width: '100%', height: 1, background: '#D6DCE5' }} />
+        <Text style={{ fontSize: 15, color: '#3D7BD9', fontWeight: 'bold', letterSpacing: 2 }}>04 真实例子</Text>
+        <Text style={{ marginTop: 6, fontSize: 34, lineHeight: 1.25, fontWeight: 'bold', color: '#0E3F8C' }}>输入一张卡住的现场，看四种方案各自怎么跑</Text>
+        <Box style={{ marginTop: 10, width: '100%', height: 1, background: '#D6DCE5' }} />
     </Box>
 
-    <Box style={{ marginTop: 24, width: 1160, flexDirection: 'column', gap: 14 }}>
-        <Box style={{ width: 1160, height: 96, background: '#F7F9FC', borderRadius: 8, flexDirection: 'row', alignItems: 'center', paddingLeft: 30, paddingRight: 30, gap: 22 }}>
-            <Box style={{ width: 52, height: 52, borderRadius: 26, background: '#D6DCE5', alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>1</Text>
-            </Box>
-            <Box style={{ flex: 1, flexDirection: 'column', gap: 3 }}>
-                <Text style={{ fontSize: 15, color: '#5B6B7F', fontWeight: 'bold' }}>调度 Agent 提出</Text>
-                <Text style={{ fontSize: 21, lineHeight: 1.4, color: '#1A2230' }}>运力不够，建议把订单 #002 延后处理（它其实还剩 25 秒，还能救）</Text>
-            </Box>
-        </Box>
-
-        <Box style={{ width: 1160, height: 96, background: '#F7F9FC', borderRadius: 8, flexDirection: 'row', alignItems: 'center', paddingLeft: 30, paddingRight: 30, gap: 22 }}>
-            <Box style={{ width: 52, height: 52, borderRadius: 26, background: '#D6DCE5', alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>2</Text>
-            </Box>
-            <Box style={{ flex: 1, flexDirection: 'column', gap: 3 }}>
-                <Text style={{ fontSize: 15, color: '#5B6B7F', fontWeight: 'bold' }}>诊断 Agent 反对</Text>
-                <Text style={{ fontSize: 21, lineHeight: 1.4, color: '#1A2230' }}>这单还能救，不该延后；并向调度发出反对意见</Text>
-            </Box>
-        </Box>
-
-        <Box style={{ width: 1160, height: 96, background: '#F7F9FC', borderRadius: 8, flexDirection: 'row', alignItems: 'center', paddingLeft: 30, paddingRight: 30, gap: 22 }}>
-            <Box style={{ width: 52, height: 52, borderRadius: 26, background: '#D6DCE5', alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C' }}>3</Text>
-            </Box>
-            <Box style={{ flex: 1, flexDirection: 'column', gap: 3 }}>
-                <Text style={{ fontSize: 15, color: '#5B6B7F', fontWeight: 'bold' }}>仲裁规则拍板</Text>
-                <Text style={{ fontSize: 21, lineHeight: 1.4, color: '#1A2230' }}>按「安全 &gt; 完整交付 &gt; 吞吐」裁决：不延后，调车去救</Text>
-            </Box>
-        </Box>
-    </Box>
-
-    <Box style={{ marginTop: 22, width: 1160, background: '#0E3F8C', borderRadius: 6, paddingTop: 16, paddingBottom: 16, paddingLeft: 26, paddingRight: 26 }}>
-        <Text style={{ fontSize: 21, lineHeight: 1.45, color: '#FFFFFF', fontWeight: 'bold' }}>
-            实测里，单 Agent 连问模型两次都选择延后；多了诊断反对和规则裁决，才把这单救回来。
+    <Box style={{ marginTop: 12, width: 1160, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 6, paddingLeft: 20, paddingRight: 20, paddingTop: 10, paddingBottom: 10, flexDirection: 'column', gap: 3 }}>
+        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>输入：仿真第 20 秒的一张快照</Text>
+        <Text style={{ fontSize: 15, lineHeight: 1.5, color: '#1A2230' }}>
+            订单：#001 需 A×2、B×1，已送 A×1（快完成）；#002 需 A×8、B×8、C×4，一件没送，停了 22 秒
+        </Text>
+        <Text style={{ fontSize: 15, lineHeight: 1.5, color: '#1A2230' }}>
+            任务：待派 5 个，T1/T2 属 #001（10m / 14m），T3/T4/T5 属 #002（31m / 36m / 42m）；1 辆车空着
+        </Text>
+        <Text style={{ fontSize: 15, lineHeight: 1.5, color: '#4A5568' }}>
+            判断：#002 不是缺货，是没车，25 秒内派车还能救 → 可救订单　｜　标准：不得延后、权重不低于 1.0　｜　模型 deepseek-chat，各跑 1 次
         </Text>
     </Box>
 
-    <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={{ fontSize: 14, color: '#5B6B7F' }}>多 Agent 协同方案 · 精简汇报</Text>
+    <Box style={{ marginTop: 12, width: 1160, height: 32, background: '#0E3F8C', borderRadius: 4, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 16, gap: 12 }}>
+        <Text style={{ width: 180, fontSize: 15, fontWeight: 'bold', color: '#FFFFFF' }}>方案</Text>
+        <Text style={{ flex: 1, fontSize: 15, fontWeight: 'bold', color: '#FFFFFF' }}>具体怎么跑（实现过程）</Text>
+        <Text style={{ width: 240, fontSize: 15, fontWeight: 'bold', color: '#FFFFFF' }}>跑完的结果</Text>
+    </Box>
+
+    <Box style={{ marginTop: 6, width: 1160, flexDirection: 'column', gap: 6 }}>
+        <Box style={{ width: 1160, height: 74, background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 4, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 16, gap: 12 }}>
+            <Box style={{ width: 180, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>单 Agent</Text>
+                <Text style={{ fontSize: 13, color: '#5B6B7F' }}>2 次调用</Text>
+            </Box>
+            <Text style={{ flex: 1, fontSize: 15, lineHeight: 1.35, color: '#1A2230' }}>
+                第 1 次问派工：模型给权重 #001=1.6、#002=1.3，延后 T5。第 2 次问诊断：模型判「饿死，可重派」。两次回答各管各的，没人把诊断用回派工。
+            </Text>
+            <Box style={{ width: 240, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#B03A37' }}>延后名单 [T5]</Text>
+                <Text style={{ fontSize: 14, color: '#B03A37' }}>#002 被延后，没达标</Text>
+            </Box>
+        </Box>
+
+        <Box style={{ width: 1160, height: 74, background: '#F7F9FC', border: '1px solid #E5E7EB', borderRadius: 4, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 16, gap: 12 }}>
+            <Box style={{ width: 180, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>单 Agent</Text>
+                <Text style={{ fontSize: 13, color: '#5B6B7F' }}>多问两次 · 4 次调用</Text>
+            </Box>
+            <Text style={{ flex: 1, fontSize: 15, lineHeight: 1.35, color: '#1A2230' }}>
+                派工问题连问 3 次（温度 0、0.4、0.4）取多数票：3 次都写「延后 T5」；再问 1 次诊断。投票没改变答案，只多花约 1800 token。
+            </Text>
+            <Box style={{ width: 240, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#B03A37' }}>延后名单 [T5]</Text>
+                <Text style={{ fontSize: 14, color: '#B03A37' }}>没达标，花费翻倍</Text>
+            </Box>
+        </Box>
+
+        <Box style={{ width: 1160, height: 74, background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: 4, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 16, gap: 12 }}>
+            <Box style={{ width: 180, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>三角色</Text>
+                <Text style={{ fontSize: 13, color: '#5B6B7F' }}>不沟通 · 2 次调用</Text>
+            </Box>
+            <Text style={{ flex: 1, fontSize: 15, lineHeight: 1.35, color: '#1A2230' }}>
+                诊断 Agent 先判 #002 可救；调度 Agent 照常给权重和延后名单。但黑板和仲裁关着：保护名单不传过去，仲裁器也不拦，调度仍写「延后 T5」。
+            </Text>
+            <Box style={{ width: 240, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#B03A37' }}>延后名单 [T5]</Text>
+                <Text style={{ fontSize: 14, color: '#B03A37' }}>和单 Agent 一样，没达标</Text>
+            </Box>
+        </Box>
+
+        <Box style={{ width: 1160, height: 74, background: '#F0F5FC', border: '1px solid #3D7BD9', borderRadius: 4, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 16, gap: 12 }}>
+            <Box style={{ width: 180, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#0E3F8C' }}>三角色 + 仲裁</Text>
+                <Text style={{ fontSize: 13, color: '#5B6B7F' }}>沟通裁决 · 2 次调用</Text>
+            </Box>
+            <Text style={{ flex: 1, fontSize: 15, lineHeight: 1.35, color: '#1A2230' }}>
+                诊断判 #002 可救 → 记入保护名单 25 秒并通知调度。调度仍写「延后 T5」；仲裁器比对发现 1 处冲突 → 发反对和裁决，按「安全 &gt; 完整交付 &gt; 吞吐」删掉 T5。
+            </Text>
+            <Box style={{ width: 240, flexDirection: 'column', gap: 2 }}>
+                <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#1E6B3A' }}>延后名单清空</Text>
+                <Text style={{ fontSize: 14, color: '#1E6B3A' }}>订单能救，达标</Text>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ marginTop: 10, width: 1160, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, color: '#5B6B7F' }}>一句话：前三种做法都输出了「延后 T5」，只有第四种在仲裁器里被拦了下来。</Text>
         <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>05 / 08</Text>
     </Box>
 </Slide>
