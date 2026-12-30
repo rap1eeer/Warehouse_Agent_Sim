@@ -62,7 +62,9 @@ class WarehouseAgent:
         self.advisor: Optional[Advisor] = None
         if llm is not None and llm.enabled:
             if team_mode:
-                self.team = Team(self, llm)
+                # 仲裁默认走「模型裁决 + 规则闸门」：有冲突才多调一次模型；
+                # 模型输出违规或失败时仍由规则兜底（安全 > 完整交付 > 吞吐）。
+                self.team = Team(self, llm, arbiter_mode="llm")
                 self.advisor = self.team          # duck typing：同一套 parse/rank/fault 接口
             else:
                 self.advisor = Advisor(llm, list(SKUS))

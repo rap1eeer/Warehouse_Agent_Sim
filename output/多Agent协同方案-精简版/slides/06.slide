@@ -9,7 +9,7 @@
 
     <Box style={{ marginTop: 14, width: 1160, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Box style={{ paddingLeft: 14, paddingRight: 14, paddingTop: 6, paddingBottom: 6, background: '#E8EFF8', borderRadius: 4 }}>
-            <Text style={{ fontSize: 17, color: '#1E4FA8', fontWeight: 'bold' }}>同一场景：两单争一辆车</Text>
+            <Text style={{ fontSize: 17, color: '#1E4FA8', fontWeight: 'bold' }}>同一句自然语言 + 同一现场</Text>
         </Box>
         <Box style={{ paddingLeft: 14, paddingRight: 14, paddingTop: 6, paddingBottom: 6, background: '#E8EFF8', borderRadius: 4 }}>
             <Text style={{ fontSize: 17, color: '#1E4FA8', fontWeight: 'bold' }}>同一模型：deepseek-chat</Text>
@@ -23,55 +23,55 @@
         <Box style={{ width: 1160, height: 68, background: '#F7F9FC', borderRadius: 6, flexDirection: 'row', alignItems: 'center', paddingLeft: 22, paddingRight: 22, gap: 18 }}>
             <Box style={{ width: 250, flexDirection: 'column', gap: 2 }}>
                 <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230' }}>单 Agent 全包</Text>
-                <Text style={{ fontSize: 14, color: '#5B6B7F' }}>调用模型 2 次</Text>
+                <Text style={{ fontSize: 14, color: '#5B6B7F' }}>调用模型 3 次</Text>
             </Box>
             <Box style={{ width: 430, height: 22, background: '#EEF1F6', borderRadius: 4 }}>
-                <Box style={{ width: 217, height: 22, background: '#B8C5D8', borderRadius: 4 }} />
+                <Box style={{ width: 235, height: 22, background: '#B8C5D8', borderRadius: 4 }} />
             </Box>
-            <Text style={{ width: 112, fontSize: 18, color: '#4A5568' }}>1861 token</Text>
+            <Text style={{ width: 112, fontSize: 18, color: '#4A5568' }}>2196 token</Text>
             <Text style={{ width: 236, fontSize: 18, color: '#B03A37', fontWeight: 'bold' }}>没达标：延后可救订单</Text>
         </Box>
 
         <Box style={{ width: 1160, height: 68, background: '#F7F9FC', borderRadius: 6, flexDirection: 'row', alignItems: 'center', paddingLeft: 22, paddingRight: 22, gap: 18 }}>
             <Box style={{ width: 250, flexDirection: 'column', gap: 2 }}>
                 <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230' }}>单 Agent，多问两次</Text>
-                <Text style={{ fontSize: 14, color: '#5B6B7F' }}>调用模型 4 次</Text>
+                <Text style={{ fontSize: 14, color: '#5B6B7F' }}>调用模型 5 次</Text>
             </Box>
             <Box style={{ width: 430, height: 22, background: '#EEF1F6', borderRadius: 4 }}>
                 <Box style={{ width: 430, height: 22, background: '#B8C5D8', borderRadius: 4 }} />
             </Box>
-            <Text style={{ width: 112, fontSize: 18, color: '#4A5568' }}>3696 token</Text>
+            <Text style={{ width: 112, fontSize: 18, color: '#4A5568' }}>4025 token</Text>
             <Text style={{ width: 236, fontSize: 18, color: '#B03A37', fontWeight: 'bold' }}>没达标：花费翻倍也没用</Text>
         </Box>
 
         <Box style={{ width: 1160, height: 68, background: '#F7F9FC', borderRadius: 6, flexDirection: 'row', alignItems: 'center', paddingLeft: 22, paddingRight: 22, gap: 18 }}>
             <Box style={{ width: 250, flexDirection: 'column', gap: 2 }}>
                 <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230' }}>三角色，互不沟通</Text>
-                <Text style={{ fontSize: 14, color: '#5B6B7F' }}>调用模型 2 次</Text>
+                <Text style={{ fontSize: 14, color: '#5B6B7F' }}>调用模型 3 次</Text>
             </Box>
             <Box style={{ width: 430, height: 22, background: '#EEF1F6', borderRadius: 4 }}>
-                <Box style={{ width: 229, height: 22, background: '#B8C5D8', borderRadius: 4 }} />
+                <Box style={{ width: 250, height: 22, background: '#B8C5D8', borderRadius: 4 }} />
             </Box>
-            <Text style={{ width: 112, fontSize: 18, color: '#4A5568' }}>1965 token</Text>
+            <Text style={{ width: 112, fontSize: 18, color: '#4A5568' }}>2337 token</Text>
             <Text style={{ width: 236, fontSize: 18, color: '#B03A37', fontWeight: 'bold' }}>没达标：还是原来建议</Text>
         </Box>
 
         <Box style={{ width: 1160, height: 68, background: '#F0F5FC', border: '1px solid #3D7BD9', borderRadius: 6, flexDirection: 'row', alignItems: 'center', paddingLeft: 22, paddingRight: 22, gap: 18 }}>
             <Box style={{ width: 250, flexDirection: 'column', gap: 2 }}>
-                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>三角色 + 沟通裁决</Text>
-                <Text style={{ fontSize: 14, color: '#5B6B7F' }}>调用模型 2 次</Text>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>三角色 + 仲裁</Text>
+                <Text style={{ fontSize: 14, color: '#5B6B7F' }}>调用模型 4 次（含仲裁）</Text>
             </Box>
             <Box style={{ width: 430, height: 22, background: '#DCE6F5', borderRadius: 4 }}>
-                <Box style={{ width: 235, height: 22, background: '#1E4FA8', borderRadius: 4 }} />
+                <Box style={{ width: 380, height: 22, background: '#1E4FA8', borderRadius: 4 }} />
             </Box>
-            <Text style={{ width: 112, fontSize: 18, color: '#1E4FA8', fontWeight: 'bold' }}>2024 token</Text>
+            <Text style={{ width: 112, fontSize: 18, color: '#1E4FA8', fontWeight: 'bold' }}>3561 token</Text>
             <Text style={{ width: 236, fontSize: 18, color: '#1E6B3A', fontWeight: 'bold' }}>达标：冲突被纠正</Text>
         </Box>
     </Box>
 
     <Box style={{ marginTop: 18, width: 1160, background: '#0E3F8C', borderRadius: 6, paddingTop: 14, paddingBottom: 14, paddingLeft: 24, paddingRight: 24 }}>
         <Text style={{ fontSize: 20, lineHeight: 1.45, color: '#FFFFFF', fontWeight: 'bold' }}>
-            对比下来：多问两次模型，花费翻倍照样错；三角色不沟通，和单 Agent 一样错；只有「分工 + 沟通裁决」用同样的 2 次调用做对了。
+            多问两次（5 次）仍错，三角色不沟通（3 次）也错；只有三角色 + 模型仲裁（4 次）用 1 次额外调用纠了回来。
         </Text>
     </Box>
 

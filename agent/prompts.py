@@ -113,3 +113,43 @@ def fault_messages(view: dict, episodic: List[dict]) -> List[dict]:
     if episodic:
         payload["历史同类失败"] = episodic
     return [_sys(FAULT_SYS), _user(payload)]
+
+
+# ---------------------------------------------------------------- 仲裁（模型裁决 + 规则闸门）
+
+ARBITER_SYS = """
+你是仓库多 Agent 团队的仲裁 Agent。调度 Agent 与诊断 Agent 意见冲突时，由你结合双方的真实结论和团队规则做最终裁决。
+
+输出严格 JSON：
+{"weights":{"#001":1.6,"#002":1.0},"defer":[],"verdict":"override","reason":"一句话"}
+
+规则（优先级：安全 > 完整交付 > 吞吐，必须遵守）：
+1. 「诊断结论」里的订单是可救订单：不得出现在 defer 名单里，权重不得低于 1.0。
+2. 除可救订单外，尽量沿用「调度建议」里其他订单的权重和其他任务的 defer，不要无故改动。
+3. weights 的键必须是 orders 里的订单 id，值域 [0.5, 2.0]；defer 最多 2 个，只能是 candidates 里的任务 id。
+4. 若调度建议已违反第 1 条，用最小改动修正；若没有违反，verdict 用 accept。
+5. verdict 只能取 accept / override；reason 不超过 40 个汉字，点出被修正的订单或任务。
+6. 只输出 JSON，不要解释，不要代码块。
+""".strip()
+
+
+def arbiter_messages(view: dict, advice: dict, protected: dict,
+                     conflicts: List[dict]) -> List[dict]:
+    """模型仲裁的输入：真实调度建议 + 真实诊断结论 + 冲突点 + 规则（在 system 里）。"""
+    diag = {}
+    for oid, p in (protected or {}).items():
+        diag[oid] = {k: p.get(k) for k in ("action", "cause", "confidence", "reason") if k in p}
+    payload = {
+        "orders": view["orders"],
+        "candidates": view["candidates"],
+        "idle_shuttles": view.get("idle_shuttles"),
+        "shuttle_count": view.get("shuttle_count"),
+        "调度建议": {
+            "weights": dict(advice.get("weights") or {}),
+            "defer": list(advice.get("defer") or []),
+            "reason": advice.get("reason", ""),
+        },
+        "诊断结论": diag,
+        "冲突点": conflicts,
+    }
+    return [_sys(ARBITER_SYS), _user(payload)]

@@ -16,7 +16,7 @@
     intake        用户一句话 → 结构化需求           承诺边界       D1（同步）
     dispatcher    运力不足时决定先保障谁             全局吞吐/公平  D2（异步）
     diagnostician 订单停滞时定因、给处置             单笔完整交付   D3（异步）
-    arbiter       校验 / 冲突裁决 / 预算与时限终止   系统一致性     规则，不调模型
+    arbiter       校验 / 冲突裁决 / 预算与时限终止   系统一致性     模型裁决 + 规则闸门
 
 与单 Agent 的关系
 ────────────────
@@ -71,7 +71,7 @@ from sim.world import SKUS
 from . import prompts
 from .advisor import FAULT_ACTION, FAULT_CAUSE, PARSE_PRIORITY
 
-#: 三个会调模型的角色；arbiter 是规则角色，不在这个元组里
+#: 三个会调模型的后台角色；arbiter 在 arbiter_mode="llm" 时冲突才调一次模型
 ROLES = ("intake", "dispatcher", "diagnostician")
 
 #: 角色卡：拼在原系统提示最前面。只讲职责边界，不改输出格式。
@@ -89,6 +89,11 @@ ROLE_CARDS = {
         "【你的角色：诊断 Agent】你只负责判断某单为什么停住、给出处置动作。"
         "目标是单笔订单的完整交付与根因准确；只有确实无解时才建议降级/中止。"
         "你不参与全局派工排序。"
+    ),
+    "arbiter": (
+        "【你的角色：仲裁 Agent】你只负责在调度与诊断冲突时做最终裁决："
+        "根据双方给出的真实建议、诊断证据和团队规则（安全 > 完整交付 > 吞吐）"
+        "给出最终权重与延后名单。你不重新诊断、不重新派车，只做最小必要修正。"
     ),
 }
 
@@ -164,9 +169,13 @@ class Blackboard:
 
     # ---------------- 受保护订单（诊断判定「可救」） ----------------
 
-    def protect(self, order_id: str, action: str, cause: str, until: float) -> None:
+    def protect(self, order_id: str, action: str, cause: str, until: float,
+                confidence: Optional[float] = None, reason: str = "") -> None:
         with self._lock:
-            self._protected[order_id] = {"action": action, "cause": cause, "until": until}
+            self._protected[order_id] = {
+                "action": action, "cause": cause, "until": until,
+                "confidence": confidence, "reason": reason,
+            }
 
     def release(self, order_id: str) -> None:
         with self._lock:
@@ -317,10 +326,15 @@ class Team:
 
     def __init__(self, agent, llm, collaborate: bool = True,
                  max_calls: int = 150, max_rounds: int = 2,
-                 result_ttl: float = 6.0):
+                 result_ttl: float = 6.0, arbiter_mode: str = "rule"):
         self.agent = agent
         self.llm = llm
         self.collaborate = collaborate        # False 用于消融实验：有角色分工，无冲突协作
+        # 仲裁模式：
+        #   "rule" —— 纯规则修正（0 模型调用，旧行为，便于单测与降级）
+        #   "llm"  —— 模型仲裁（看真实调度建议+诊断结论+冲突点+规则出裁决），
+        #             输出再过规则闸门；无冲突时不调仲裁，冲突才多一次模型调用
+        self.arbiter_mode = arbiter_mode if arbiter_mode in ("rule", "llm") else "rule"
         self.max_calls = max_calls
         self.max_rounds = max_rounds
         self.result_ttl = result_ttl
@@ -338,6 +352,8 @@ class Team:
             "invalid": 0, "conflicts": 0, "conflicts_resolved": 0,
             "fallback_rounds": 0, "budget_halts": 0,
             "rank_proposed": 0, "fault_proposed": 0,
+            "arbiter_calls": 0, "arbiter_used": 0,
+            "arbiter_fallbacks": 0, "arbiter_rule_fixes": 0,
         }
         self.started = time.time()
 
@@ -529,34 +545,136 @@ class Team:
         self.blackboard.remember_rank(advice, task_order)
         return advice
 
-    def _arbitrate_rank(self, advice: dict, view: dict,
-                        task_order: Dict[str, str], now: float) -> List[dict]:
-        """调度提议 vs 诊断保护名单：冲突裁决。
-
-        规则（安全 > 完整交付 > 吞吐）：
-          · 受保护订单的任务不得出现在 defer；
-          · 受保护订单的权重不得低于 1.0；
-        违反就覆盖建议并发 challenge + verdict。collaborate=False 时只记录不干预
-        （消融实验的「无协作」臂）。
-        """
-        protected = self.blackboard.protected_ids(now) if self.collaborate else set()
-        if not protected:
-            return []
+    @staticmethod
+    def _detect_rank_conflicts(advice: dict, view: dict,
+                               task_order: Dict[str, str],
+                               protected: Set[str]) -> List[dict]:
+        """只检查、不修改：诊断保护名单与调度建议哪里冲突。"""
         conflicts: List[dict] = []
         for tid in list(advice["defer"]):
             oid = task_order.get(tid)
             if oid in protected:
-                advice["defer"].remove(tid)
                 conflicts.append({"type": "defer_blocked", "order": oid, "task": tid,
                                   "rule": "可救订单不得被延后"})
         for oid in protected:
             if oid in {o["id"] for o in view["orders"]}:
                 w = advice["weights"].get(oid, 1.0)
                 if w < 1.0:
-                    advice["weights"][oid] = 1.0
                     conflicts.append({"type": "weight_restored", "order": oid,
                                       "from": w, "to": 1.0,
                                       "rule": "可救订单权重不得低于 1.0"})
+        return conflicts
+
+    @staticmethod
+    def _apply_rank_rules(advice: dict, view: dict, task_order: Dict[str, str],
+                          protected: Set[str]) -> List[dict]:
+        """硬规则修正：可救订单不进 defer、权重不低于 1.0。
+
+        既用于 arbiter_mode="rule"，也作为模型仲裁输出的最后一道规则闸门。
+        """
+        fixes: List[dict] = []
+        for tid in list(advice["defer"]):
+            oid = task_order.get(tid)
+            if oid in protected:
+                advice["defer"].remove(tid)
+                fixes.append({"type": "defer_blocked", "order": oid, "task": tid,
+                              "rule": "可救订单不得被延后"})
+        for oid in protected:
+            if oid in {o["id"] for o in view["orders"]}:
+                w = advice["weights"].get(oid, 1.0)
+                if w < 1.0:
+                    advice["weights"][oid] = 1.0
+                    fixes.append({"type": "weight_restored", "order": oid,
+                                  "from": w, "to": 1.0,
+                                  "rule": "可救订单权重不得低于 1.0"})
+        return fixes
+
+    def _llm_arbitrate_rank(self, advice: dict, view: dict, task_order: Dict[str, str],
+                            protected_ids: Set[str], protected_snap: Dict[str, dict],
+                            conflicts: List[dict], now: float) -> None:
+        """模型仲裁：输入真实调度建议 + 诊断结论 + 冲突点 + 规则，输出最终裁决；
+        裁决结果再由 `_apply_rank_rules` 过一遍规则闸门（模型违规/失败都兜得住）。"""
+        order_ids = {o["id"] for o in view["orders"]}
+        task_ids = set(task_order)
+        subject = ",".join(sorted({c["order"] for c in conflicts}))
+        self.stats["arbiter_calls"] += 1
+        self.stats["arbiter_used"] += 1
+
+        data = None
+        if self._budget_take():
+            msgs = self._role_messages(
+                "arbiter", prompts.arbiter_messages(view, advice, protected_snap, conflicts))
+            try:
+                data = self.llm.json_chat(msgs, max_tokens=320, tag="team:arbiter:conflict")
+            except Exception:
+                data = None
+        ok = (isinstance(data, dict) and isinstance(data.get("weights"), dict)
+              and isinstance(data.get("defer"), list)
+              and bool(data.get("weights") or data.get("defer")))
+
+        if not ok:
+            # 模型没给出可用裁决（或预算用尽）→ 规则兜底，不放大风险
+            self.stats["arbiter_fallbacks"] += 1
+            fixes = self._apply_rank_rules(advice, view, task_order, protected_ids)
+            self.stats["conflicts_resolved"] += len(conflicts)
+            message = {
+                "verdict": "rule_fallback", "applied": fixes,
+                "rule": "安全 > 完整交付 > 吞吐",
+            }
+            advice["arbiter"] = {"mode": "rule_fallback", "verdict": "rule_fallback",
+                                 "reason": "模型仲裁无效，规则兜底", "rule_fixes": fixes}
+        else:
+            new_weights: Dict[str, float] = {}
+            for k, v in data["weights"].items():
+                if k not in order_ids:
+                    self.stats["invalid"] += 1
+                    continue
+                try:
+                    new_weights[k] = min(2.0, max(0.5, float(v)))
+                except (TypeError, ValueError):
+                    self.stats["invalid"] += 1
+            new_defer: List[str] = []
+            for t in data["defer"]:
+                if isinstance(t, str) and t in task_ids and t not in new_defer:
+                    new_defer.append(t)
+            # 模型没提到的订单/任务沿用调度原建议；它明确给出的才覆盖
+            merged_w = dict(advice["weights"])
+            merged_w.update(new_weights)
+            cand = {"weights": merged_w, "defer": new_defer[:2]}
+            fixes = self._apply_rank_rules(cand, view, task_order, protected_ids)
+            advice["weights"] = cand["weights"]
+            advice["defer"] = cand["defer"]
+            if fixes:
+                self.stats["arbiter_rule_fixes"] += len(fixes)
+            verdict_text = str(data.get("verdict") or "override")[:20]
+            reason = str(data.get("reason") or "")[:60]
+            self.stats["conflicts_resolved"] += len(conflicts)
+            advice["arbiter"] = {"mode": "llm", "verdict": verdict_text,
+                                 "reason": reason, "rule_fixes": fixes}
+            message = {
+                "verdict": verdict_text, "applied": conflicts, "rule_fixes": fixes,
+                "reason": reason, "rule": "安全 > 完整交付 > 吞吐", "arbiter": "llm",
+            }
+        self.blackboard.publish(
+            sender="arbiter", recipient="dispatcher", performative="verdict",
+            topic="conflict", subject=subject, payload=message,
+            t=now, round_=self._arb_rounds,
+        )
+
+    def _arbitrate_rank(self, advice: dict, view: dict,
+                        task_order: Dict[str, str], now: float) -> List[dict]:
+        """调度提议 vs 诊断保护名单：冲突裁决。
+
+        规则（安全 > 完整交付 > 吞吐）：
+          · 受保护订单的任务不得出现在 defer；
+          · 受保护订单的权重不得低于 1.0。
+        arbiter_mode="llm" 时先由仲裁 Agent 结合双方真实结论 + 规则做裁决，再过规则闸门；
+        arbiter_mode="rule" 时直接按规则修正。collaborate=False 只记录不干预（消融臂）。
+        """
+        protected = self.blackboard.protected_ids(now) if self.collaborate else set()
+        if not protected:
+            return []
+        conflicts = self._detect_rank_conflicts(advice, view, task_order, protected)
         if not conflicts:
             return []
         self.stats["conflicts"] += len(conflicts)
@@ -582,14 +700,20 @@ class Team:
                      "evidence": [c["rule"] for c in conflicts]},
             t=now, round_=self._arb_rounds,
         )
-        self.blackboard.publish(
-            sender="arbiter", recipient="dispatcher", performative="verdict",
-            topic="conflict", subject=subject,
-            payload={"verdict": "override", "applied": conflicts,
-                     "rule": "完整交付 > 吞吐"},
-            t=now, round_=self._arb_rounds,
-        )
-        self.stats["conflicts_resolved"] += len(conflicts)
+        if self.arbiter_mode == "llm":
+            snap = self.blackboard.protected_snapshot(now)
+            self._llm_arbitrate_rank(advice, view, task_order, protected,
+                                     snap, conflicts, now)
+        else:
+            fixes = self._apply_rank_rules(advice, view, task_order, protected)
+            self.stats["conflicts_resolved"] += len(conflicts)
+            self.blackboard.publish(
+                sender="arbiter", recipient="dispatcher", performative="verdict",
+                topic="conflict", subject=subject,
+                payload={"verdict": "override", "applied": fixes,
+                         "rule": "完整交付 > 吞吐"},
+                t=now, round_=self._arb_rounds,
+            )
         return conflicts
 
     # ------------------------------------------------------------------ D3 诊断
@@ -660,7 +784,9 @@ class Team:
         conflicts: List[dict] = []
         if action in ("retry", "replan"):
             if self.collaborate:
-                self.blackboard.protect(order_id, action, verdict["cause"], now + 25.0)
+                self.blackboard.protect(order_id, action, verdict["cause"], now + 25.0,
+                                        confidence=verdict.get("confidence"),
+                                        reason=verdict.get("reason", ""))
             last = self.blackboard.last_rank()
             if last and self.collaborate:
                 deferred = any(last["task_order"].get(t) == order_id for t in last["defer"])
@@ -698,6 +824,7 @@ class Team:
         return {
             "mode": "multi",
             "collaborate": self.collaborate,
+            "arbiter_mode": self.arbiter_mode,
             "roles": list(ROLES),
             "stats": dict(self.stats),
             "budget": {"max_calls": self.max_calls, "calls": self._calls(),

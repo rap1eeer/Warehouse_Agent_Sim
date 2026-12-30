@@ -68,7 +68,7 @@ def fault_view(order_id="#002"):
 
 
 class TeamProtocolTests(unittest.TestCase):
-    def make_team(self, collaborate=True, max_calls=50, responses=None):
+    def make_team(self, collaborate=True, max_calls=50, responses=None, arbiter_mode="rule"):
         llm = FakeLLM(responses or {
             "team:dispatcher:rank": {
                 "weights": {"#001": 1.0, "#002": 0.6},
@@ -85,7 +85,7 @@ class TeamProtocolTests(unittest.TestCase):
             },
         })
         team = Team(StubAgent(), llm, collaborate=collaborate,
-                    max_calls=max_calls, result_ttl=6.0)
+                    max_calls=max_calls, result_ttl=6.0, arbiter_mode=arbiter_mode)
         self.addCleanup(team.stop)
         return team, llm
 
@@ -119,6 +119,91 @@ class TeamProtocolTests(unittest.TestCase):
         kinds = {(m["sender"], m["performative"]) for m in team.blackboard.history(topic="conflict")}
         self.assertIn(("diagnostician", "challenge"), kinds)
         self.assertIn(("arbiter", "verdict"), kinds)
+
+    def test_llm_arbiter_sees_both_sides_and_verdict_applied(self):
+        team, llm = self.make_team(arbiter_mode="llm", responses={
+            "team:dispatcher:rank": {
+                "weights": {"#001": 1.0, "#002": 0.6}, "defer": ["T7"],
+                "reason": "先保障任务更少的订单",
+            },
+            "team:diagnostician:fault": {
+                "cause": "device_starvation", "action": "retry",
+                "confidence": 0.9, "reason": "工位仍有缺口、库存足够",
+            },
+            "team:arbiter:conflict": {
+                "weights": {"#001": 1.4, "#002": 1.0}, "defer": [],
+                "verdict": "override", "reason": "#002 可救，T7 不延后，权重保底 1.0",
+            },
+        })
+        team.suggest_fault(fault_view(), [], "#002", cooldown=0.0)
+        self.assertTrue(team.wait_idle(5.0))
+        team.take_fault(fault_view(), "#002")
+        team.suggest_rank(rank_view(), cooldown=0.0)
+        self.assertTrue(team.wait_idle(5.0))
+        advice = team.take_rank(rank_view())
+
+        self.assertIn("team:arbiter:conflict", llm.calls)
+        self.assertEqual(team.stats["arbiter_calls"], 1)
+        self.assertEqual(advice["defer"], [])
+        self.assertAlmostEqual(advice["weights"]["#002"], 1.0)
+        self.assertAlmostEqual(advice["weights"]["#001"], 1.4)
+        self.assertEqual(advice["arbiter"]["mode"], "llm")
+        verdicts = [m for m in team.blackboard.history(topic="conflict")
+                    if m["performative"] == "verdict"]
+        self.assertTrue(verdicts and verdicts[-1]["sender"] == "arbiter")
+        self.assertEqual(verdicts[-1]["payload"].get("arbiter"), "llm")
+
+    def test_llm_arbiter_output_is_guarded_by_rules(self):
+        # 模型仲裁自己违反硬规则（仍延后 T7、把可救单压到 0.6）→ 规则闸门必须拉回
+        team, _ = self.make_team(arbiter_mode="llm", responses={
+            "team:dispatcher:rank": {
+                "weights": {"#001": 1.0, "#002": 0.6}, "defer": ["T7"],
+                "reason": "先保障任务更少的订单",
+            },
+            "team:diagnostician:fault": {
+                "cause": "device_starvation", "action": "retry",
+                "confidence": 0.9, "reason": "工位仍有缺口、库存足够",
+            },
+            "team:arbiter:conflict": {
+                "weights": {"#002": 0.6}, "defer": ["T7"],
+                "verdict": "override", "reason": "模型自己违规的裁决",
+            },
+        })
+        team.suggest_fault(fault_view(), [], "#002", cooldown=0.0)
+        self.assertTrue(team.wait_idle(5.0))
+        team.take_fault(fault_view(), "#002")
+        team.suggest_rank(rank_view(), cooldown=0.0)
+        self.assertTrue(team.wait_idle(5.0))
+        advice = team.take_rank(rank_view())
+        self.assertNotIn("T7", advice["defer"])
+        self.assertGreaterEqual(advice["weights"].get("#002", 1.0), 1.0)
+        self.assertGreaterEqual(team.stats["arbiter_rule_fixes"], 2)
+
+    def test_llm_arbiter_invalid_output_falls_back_to_rules(self):
+        team, llm = self.make_team(arbiter_mode="llm", responses={
+            "team:dispatcher:rank": {
+                "weights": {"#001": 1.0, "#002": 0.6}, "defer": ["T7"],
+                "reason": "先保障任务更少的订单",
+            },
+            "team:diagnostician:fault": {
+                "cause": "device_starvation", "action": "retry",
+                "confidence": 0.9, "reason": "工位仍有缺口、库存足够",
+            },
+            # 故意不给 team:arbiter:conflict 的响应 → FakeLLM 返回 None
+        })
+        team.suggest_fault(fault_view(), [], "#002", cooldown=0.0)
+        self.assertTrue(team.wait_idle(5.0))
+        team.take_fault(fault_view(), "#002")
+        team.suggest_rank(rank_view(), cooldown=0.0)
+        self.assertTrue(team.wait_idle(5.0))
+        advice = team.take_rank(rank_view())
+        self.assertIn("team:arbiter:conflict", llm.calls)
+        self.assertEqual(team.stats["arbiter_fallbacks"], 1)
+        self.assertNotIn("T7", advice["defer"])
+        self.assertGreaterEqual(advice["weights"].get("#002", 1.0), 1.0)
+        verdicts = [m for m in team.blackboard.history(topic="conflict")
+                    if m["performative"] == "verdict"]
+        self.assertEqual(verdicts[-1]["payload"].get("verdict"), "rule_fallback")
 
     def test_ablation_without_collaboration_leaves_advice_untouched(self):
         team, _ = self.make_team(collaborate=False)
