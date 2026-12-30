@@ -36,6 +36,6 @@
 
     <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text style={{ fontSize: 14, color: '#5B6B7F' }}>多 Agent 协同方案 · 精简汇报</Text>
-        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>04 / 08</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>04 / 09</Text>
     </Box>
 </Slide>

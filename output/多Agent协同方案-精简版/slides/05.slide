@@ -86,6 +86,6 @@
 
     <Box style={{ marginTop: 10, width: 1160, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={{ fontSize: 14, color: '#5B6B7F' }}>一句话：前三种做法都输出了「延后 T5」，只有第四种在仲裁器里被拦了下来。</Text>
-        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>05 / 08</Text>
+        <Text style={{ fontSize: 14, color: '#1E4FA8', fontWeight: 'bold' }}>05 / 09</Text>
     </Box>
 </Slide>
